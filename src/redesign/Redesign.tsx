@@ -11,8 +11,8 @@ import {
 import { applySeo } from '../lib/seo';
 import { useReveal } from './useReveal';
 import { useTilt } from './useTilt';
+import PlantModel from './PlantModel';
 import './redesign.css';
-import GardenStory from './garden/GardenStory';
 
 
 /* ------------------------------------------------------------------ */
@@ -903,7 +903,7 @@ function PlantCard({
         onKeyDown={onImgKeyDown}
         role="button"
         tabIndex={0}
-        aria-label={`View ${plant.title} full size`}
+        aria-label={plant.model ? `View ${plant.title} in 3D` : `View ${plant.title} full size`}
       >
         <div className="ps-plant-img-tilt" ref={tilt.ref} onMouseMove={tilt.onMouseMove} onMouseLeave={tilt.onMouseLeave}>
           <img src={plant.image} alt={plant.title} loading="lazy" />
@@ -912,8 +912,9 @@ function PlantCard({
               <circle cx="11" cy="11" r="7" />
               <path d="M21 21l-4.3-4.3" strokeLinecap="round" />
             </svg>
-            View
+            {plant.model ? 'View in 3D' : 'View'}
           </span>
+          {plant.model ? <span className="ps-plant-3d-badge" aria-hidden="true">3D</span> : null}
         </div>
       </div>
       <div className="ps-plant-body">
@@ -961,7 +962,11 @@ function PlantQuickView({
     };
   }, [plant, onClose]);
 
+  const [show3d, setShow3d] = useState(true);
+  useEffect(() => setShow3d(true), [plant]);
+
   if (!plant) return null;
+  const in3d = Boolean(plant.model) && show3d;
 
   return (
     <div className="ps-quickview-backdrop" onClick={onClose}>
@@ -975,8 +980,19 @@ function PlantQuickView({
         <button type="button" className="ps-quickview-close" onClick={onClose} aria-label="Close">
           ×
         </button>
-        <div className="ps-quickview-img">
-          <img src={plant.image} alt={plant.title} />
+        <div className={`ps-quickview-img${in3d ? ' is-3d' : ''}`}>
+          {in3d ? (
+            <PlantModel src={plant.model!} poster={plant.image} alt={`3D model of ${plant.title}`} />
+          ) : (
+            <img src={plant.image} alt={plant.title} />
+          )}
+          {plant.model ? (
+            <div className="ps-quickview-modes" role="group" aria-label="View as">
+              <button type="button" className={in3d ? 'is-on' : ''} aria-pressed={in3d} onClick={() => setShow3d(true)}>3D</button>
+              <button type="button" className={!in3d ? 'is-on' : ''} aria-pressed={!in3d} onClick={() => setShow3d(false)}>Photo</button>
+            </div>
+          ) : null}
+          {in3d ? <p className="ps-quickview-hint">Drag to turn · pinch to zoom</p> : null}
         </div>
         <div className="ps-quickview-body">
           <span className="ps-eyebrow">{plant.category}</span>
@@ -1400,7 +1416,6 @@ export default function Redesign() {
     <div className="ps-root" ref={ref}>
       <Nav />
       <Hero />
-      <GardenStory />
       <Story />
       <GardenPlanner />
       <Plants />

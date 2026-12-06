@@ -262,6 +262,8 @@ export interface Product {
   currency: string;
   description: string;
   image: string;
+  /** optional .glb 3D model (exported from Blender) for the interactive viewer */
+  model?: string;
   whatsappMessage: string;
   available: boolean;
   featured: boolean;
