@@ -1,0 +1,71 @@
+/* Danielle's garden corner: rendered poster + interactive 3D garden with plant tags */
+.ps-gtour-head { max-width: 640px; margin-bottom: 28px; }
+
+.ps-gtour-stage {
+  position: relative; overflow: hidden; border-radius: 28px;
+  aspect-ratio: 16 / 10; background: var(--coconut-deep);
+  box-shadow: 0 24px 60px rgba(20, 48, 31, 0.18);
+}
+.ps-gtour-poster, .ps-gtour-viewer { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* painted island sky behind the transparent 3D view (an HDR skybox darkened the scene) */
+.ps-gtour-stage[data-mode='3d'] {
+  background:
+    radial-gradient(120% 70% at 75% 8%, rgba(255, 246, 214, 0.9), transparent 55%),
+    linear-gradient(180deg, #6fa8d8 0%, #a9cde8 45%, #e6efe4 75%, #d9cfb4 100%);
+}
+.ps-gtour-viewer { --poster-color: transparent; background: transparent; }
+
+.ps-gtour-cta {
+  position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%);
+  box-shadow: 0 10px 28px rgba(20, 48, 31, 0.35); white-space: nowrap;
+}
+.ps-gtour-cta[disabled] { opacity: 0.85; cursor: progress; }
+.ps-gtour-note {
+  position: absolute; left: 0; right: 0; bottom: 86px; margin: 0; text-align: center;
+  color: #fff; font-size: 0.85rem; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+}
+.ps-gtour-hint {
+  position: absolute; left: 0; right: 0; bottom: 14px; margin: 0; text-align: center; pointer-events: none;
+  font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: #fff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+}
+
+/* plant tags floating in the 3D garden */
+.ps-gtour-tag {
+  display: inline-flex; align-items: center; gap: 6px; border: 0; padding: 0; background: none; cursor: pointer;
+  transform: translate(-7px, -50%); /* dot sits on the plant */
+  transition: opacity 0.25s ease;
+}
+.ps-gtour-tag:not([data-visible]) { opacity: 0.25; }
+.ps-gtour-dot {
+  width: 14px; height: 14px; border-radius: 50%; flex: none;
+  background: var(--hibiscus); border: 2px solid #fff; box-shadow: 0 0 0 4px rgba(214, 72, 123, 0.3);
+  animation: ps-gtour-pulse 2.4s ease-in-out infinite;
+}
+.ps-gtour-label {
+  display: inline-flex; flex-direction: column; align-items: flex-start; line-height: 1.15;
+  background: rgba(247, 243, 232, 0.94); color: var(--ink); border-radius: 12px; padding: 5px 10px;
+  font: 600 0.78rem var(--sans); white-space: nowrap; box-shadow: 0 6px 16px rgba(20, 48, 31, 0.22);
+  opacity: 0; transform: translateX(-4px); transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.ps-gtour-label em { font-style: normal; font-weight: 700; color: var(--hibiscus-deep); font-size: 0.72rem; }
+.ps-gtour-tag:hover .ps-gtour-label, .ps-gtour-tag:focus-visible .ps-gtour-label { opacity: 1; transform: none; }
+@media (hover: none) { .ps-gtour-label { opacity: 1; transform: none; } } /* touch: always show names */
+@keyframes ps-gtour-pulse { 50% { box-shadow: 0 0 0 8px rgba(214, 72, 123, 0.12); } }
+
+/* quick links to every plant in the garden (also the keyboard/screen-reader path) */
+.ps-gtour-list { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 20px 0 0; }
+.ps-gtour-list button {
+  border: 1px solid rgba(20, 48, 31, 0.18); background: transparent; border-radius: 999px; cursor: pointer;
+  padding: 7px 14px; font: 600 0.82rem var(--sans); color: var(--ink-soft);
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.ps-gtour-list button:hover { background: var(--fern); border-color: var(--fern); color: var(--coconut); }
+
+@media (max-width: 760px) {
+  .ps-gtour-stage { aspect-ratio: 4 / 5; border-radius: 20px; }
+  .ps-gtour-label { font-size: 0.72rem; padding: 4px 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ps-gtour-dot { animation: none; }
+}

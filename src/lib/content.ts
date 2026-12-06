@@ -257,6 +257,8 @@ export interface BlogPost {
 }
 
 export interface Product {
+  /** file name in content/products (e.g. "jade-plant"), used to link the 3D garden to a product */
+  slug: string;
   title: string;
   price: number;
   currency: string;
@@ -350,8 +352,11 @@ const productModules = import.meta.glob<string>('../../content/products/*.md', {
   eager: true
 });
 
-export const products: Product[] = Object.values(productModules)
-  .map(content => parseFrontmatter<Product>(content))
+export const products: Product[] = Object.entries(productModules)
+  .map(([path, content]) => ({
+    ...parseFrontmatter<Product>(content),
+    slug: path.split('/').pop()!.replace(/\.md$/, ''),
+  }))
   .filter(p => p.available !== false)
   .sort((a, b) => (a.order || 0) - (b.order || 0));
 

@@ -1,0 +1,92 @@
+[
+  {
+    "slug": "jade-plant",
+    "position": [
+      -1.45,
+      1.145,
+      -2.92
+    ],
+    "hasModel": false
+  },
+  {
+    "slug": "stonecrop",
+    "position": [
+      -0.95,
+      1.101,
+      -2.95
+    ],
+    "hasModel": false
+  },
+  {
+    "slug": "garlic-chive",
+    "position": [
+      -0.42,
+      1.227,
+      -2.92
+    ],
+    "hasModel": false
+  },
+  {
+    "slug": "doliprane",
+    "position": [
+      0.1,
+      1.2,
+      -2.95
+    ],
+    "hasModel": false
+  },
+  {
+    "slug": "orchid",
+    "position": [
+      0.56,
+      1.227,
+      -2.92
+    ],
+    "hasModel": false
+  },
+  {
+    "slug": "depressa",
+    "position": [
+      -2.15,
+      1.71,
+      0.05
+    ],
+    "hasModel": false
+  },
+  {
+    "slug": "turtle-vine",
+    "position": [
+      -2.15,
+      1.71,
+      -0.85
+    ],
+    "hasModel": false
+  },
+  {
+    "slug": "flaming-katy",
+    "position": [
+      -2.15,
+      1.71,
+      -1.75
+    ],
+    "hasModel": false
+  },
+  {
+    "slug": "oncidium",
+    "position": [
+      2.07,
+      1.757,
+      -2.43
+    ],
+    "hasModel": false
+  },
+  {
+    "slug": "smoke-bush",
+    "position": [
+      1.55,
+      1.01,
+      -1.2
+    ],
+    "hasModel": true
+  }
+]

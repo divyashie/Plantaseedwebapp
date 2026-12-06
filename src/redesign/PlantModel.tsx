@@ -7,7 +7,8 @@ import React, { useEffect, useState } from 'react';
  * The <model-viewer> library is only downloaded when a 3D view is opened.
  */
 
-declare global {
+// <model-viewer> is a web component: tell React's JSX about it (used here and in garden/GardenTour)
+declare module 'react' {
   // eslint-disable-next-line @typescript-eslint/no-namespace
   namespace JSX {
     interface IntrinsicElements {
@@ -17,7 +18,7 @@ declare global {
 }
 
 let loader: Promise<unknown> | null = null;
-const loadViewer = () => (loader ??= import('@google/model-viewer'));
+export const loadViewer = () => (loader ??= import('@google/model-viewer'));
 
 export default function PlantModel({ src, poster, alt }: { src: string; poster: string; alt: string }) {
   const [ready, setReady] = useState(false);

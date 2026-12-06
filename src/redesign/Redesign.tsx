@@ -12,6 +12,7 @@ import { applySeo } from '../lib/seo';
 import { useReveal } from './useReveal';
 import { useTilt } from './useTilt';
 import PlantModel from './PlantModel';
+import GardenTour from './garden/GardenTour';
 import './redesign.css';
 
 
@@ -621,6 +622,17 @@ function Plants() {
   const [recentlyAdded, setRecentlyAdded] = useState<string | null>(null);
   const [quickView, setQuickView] = useState<(typeof available)[number] | null>(null);
   const catalogRef = useRef<HTMLDivElement | null>(null);
+
+  // the 3D garden asks to open a plant: <window> 'ps:view-plant' with detail = product slug
+  useEffect(() => {
+    const onViewPlant = (e: Event) => {
+      const slug = (e as CustomEvent<string>).detail;
+      const plant = available.find((p) => p.slug === slug);
+      if (plant) setQuickView(plant);
+    };
+    window.addEventListener('ps:view-plant', onViewPlant);
+    return () => window.removeEventListener('ps:view-plant', onViewPlant);
+  }, [available]);
 
   useEffect(() => {
     if (!recentlyAdded) return;
@@ -1418,6 +1430,7 @@ export default function Redesign() {
       <Hero />
       <Story />
       <GardenPlanner />
+      <GardenTour />
       <Plants />
       <HowToOrder />
       <Ebook />
