@@ -60,7 +60,7 @@ collections:
             widget: "list"
             fields:
               - { label: "Label (shown in nav)", name: "label", widget: "string" }
-              - { label: "Tab", name: "value", widget: "select", options: ["about","ebook","digital","products","shop","music","guide","gallery","contact"] }
+              - { label: "Tab", name: "value", widget: "select", options: ["shop","garden","guide","ebook","digital","products","music","gallery","about","contact"] }
               - { label: "Order", name: "order", widget: "number" }
               - { label: "Visible", name: "visible", widget: "boolean", default: true }
 

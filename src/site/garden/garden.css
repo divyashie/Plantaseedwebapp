@@ -4,7 +4,7 @@
 /* the garden runs edge to edge across the page */
 .ps-gtour-stage {
   position: relative; overflow: hidden; width: 100%;
-  aspect-ratio: 12 / 5; max-height: 82vh; min-height: 420px; background: var(--coconut-deep);
+  aspect-ratio: 12 / 5; max-height: 82vh; min-height: 420px; background: var(--paper-2);
 }
 .ps-gtour-poster, .ps-gtour-viewer { display: block; width: 100%; height: 100%; object-fit: cover; }
 .ps-gtour-stage picture { display: contents; }
@@ -18,7 +18,7 @@
 
 .ps-gtour-cta {
   position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%);
-  box-shadow: 0 10px 28px rgba(20, 48, 31, 0.35); white-space: nowrap;
+  box-shadow: 0 10px 28px rgba(23, 35, 27, 0.35); white-space: nowrap;
 }
 .ps-gtour-cta[disabled] { opacity: 0.85; cursor: progress; }
 .ps-gtour-note {
@@ -40,28 +40,33 @@
 .ps-gtour-tag:not([data-visible]) { opacity: 0.25; }
 .ps-gtour-dot {
   width: 14px; height: 14px; border-radius: 50%; flex: none;
-  background: var(--hibiscus); border: 2px solid #fff; box-shadow: 0 0 0 4px rgba(214, 72, 123, 0.3);
+  background: var(--sun); border: 2px solid #fff; box-shadow: 0 0 0 4px rgba(23, 61, 39, 0.35);
   animation: ps-gtour-pulse 2.4s ease-in-out infinite;
 }
 .ps-gtour-label {
   display: inline-flex; flex-direction: column; align-items: flex-start; line-height: 1.15;
   background: rgba(247, 243, 232, 0.94); color: var(--ink); border-radius: 12px; padding: 5px 10px;
-  font: 600 0.78rem var(--sans); white-space: nowrap; box-shadow: 0 6px 16px rgba(20, 48, 31, 0.22);
+  font: 600 0.78rem var(--sans); white-space: nowrap; box-shadow: 0 6px 16px rgba(23, 35, 27, 0.22);
   opacity: 0; transform: translateX(-4px); transition: opacity 0.2s ease, transform 0.2s ease;
 }
-.ps-gtour-label em { font-style: normal; font-weight: 700; color: var(--hibiscus-deep); font-size: 0.72rem; }
+.ps-gtour-label em { font-style: normal; font-weight: 700; color: var(--soil); font-size: 0.72rem; }
 .ps-gtour-tag:hover .ps-gtour-label, .ps-gtour-tag:focus-visible .ps-gtour-label { opacity: 1; transform: none; }
 @media (hover: none) { .ps-gtour-label { opacity: 1; transform: none; } } /* touch: always show names */
-@keyframes ps-gtour-pulse { 50% { box-shadow: 0 0 0 8px rgba(214, 72, 123, 0.12); } }
+@keyframes ps-gtour-pulse { 50% { box-shadow: 0 0 0 8px rgba(243, 198, 79, 0.35); } }
 
 /* quick links to every plant in the garden (also the keyboard/screen-reader path) */
-.ps-gtour-list { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 20px 0 0; }
-.ps-gtour-list button {
-  border: 1px solid rgba(20, 48, 31, 0.18); background: transparent; border-radius: 999px; cursor: pointer;
-  padding: 7px 14px; font: 600 0.82rem var(--sans); color: var(--ink-soft);
+.ps-gtour { padding-bottom: 88px; }
+.ps-gtour-listh { font-family: var(--display); font-weight: 400; font-size: 1.8rem; color: var(--forest); margin: 36px 0 14px; }
+.ps-gtour-list { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0; }
+.ps-gtour-list a {
+  display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+  border: 1px solid var(--line); background: var(--white); border-radius: 999px;
+  padding: 9px 16px; font: 700 0.88rem var(--sans); color: var(--forest);
   transition: background 0.2s, color 0.2s, border-color 0.2s;
 }
-.ps-gtour-list button:hover { background: var(--fern); border-color: var(--fern); color: var(--coconut); }
+.ps-gtour-list a em { font-style: normal; color: var(--soil); font-weight: 800; }
+.ps-gtour-list a:hover { background: var(--forest); border-color: var(--forest); color: var(--paper); }
+.ps-gtour-list a:hover em { color: var(--sun); }
 
 @media (max-width: 760px) {
   .ps-gtour-stage { aspect-ratio: 4 / 5; max-height: none; min-height: 0; }
