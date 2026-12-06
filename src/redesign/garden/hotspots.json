@@ -66,10 +66,10 @@
     "slug": "flaming-katy",
     "position": [
       -2.15,
-      1.71,
+      1.47,
       -1.75
     ],
-    "hasModel": false
+    "hasModel": true
   },
   {
     "slug": "oncidium",
