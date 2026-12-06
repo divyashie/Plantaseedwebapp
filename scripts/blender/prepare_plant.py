@@ -30,7 +30,78 @@ def _enum_ids(op_props, name):
     return [i.identifier for i in op_props[name].enum_items]
 
 
-def prepare_and_export(objs, out_path, height_m=0.3, max_faces=60000, max_tex=2048):
+def remove_floaters(obj, gap_ratio=0.03, keep_ratio=0.15):
+    """Delete junk floating apart from the plant (e.g. bits of background or
+    phone-screenshot buttons that AI generators turn into 3D blobs).
+
+    Every leaf is usually its own loose piece, so pieces are grouped by
+    proximity: pieces closer than gap_ratio x model size join one cluster.
+    The biggest cluster (the plant) is kept, plus any cluster at least
+    keep_ratio of its size; everything else is removed."""
+    import bmesh
+    from mathutils.kdtree import KDTree
+
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bm.verts.ensure_lookup_table()
+    n = len(bm.verts)
+    if n == 0:
+        bm.free()
+        return 0
+    # loose pieces
+    piece = [-1] * n
+    pid = 0
+    for v in bm.verts:
+        if piece[v.index] != -1:
+            continue
+        stack = [v]
+        piece[v.index] = pid
+        while stack:
+            x = stack.pop()
+            for e in x.link_edges:
+                o = e.other_vert(x)
+                if piece[o.index] == -1:
+                    piece[o.index] = pid
+                    stack.append(o)
+        pid += 1
+    # union pieces that are close to each other
+    parent = list(range(pid))
+
+    def find(a):
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+
+    lo = Vector((min(v.co.x for v in bm.verts), min(v.co.y for v in bm.verts), min(v.co.z for v in bm.verts)))
+    hi = Vector((max(v.co.x for v in bm.verts), max(v.co.y for v in bm.verts), max(v.co.z for v in bm.verts)))
+    gap = (hi - lo).length * gap_ratio
+    kd = KDTree(n)
+    for v in bm.verts:
+        kd.insert(v.co, v.index)
+    kd.balance()
+    step = max(1, n // 20000)  # sample vertices on big meshes
+    for i in range(0, n, step):
+        a = find(piece[i])
+        for _, j, _ in kd.find_range(bm.verts[i].co, gap):
+            b = find(piece[j])
+            if a != b:
+                parent[b] = a
+    size = {}
+    for i in range(n):
+        r = find(piece[i])
+        size[r] = size.get(r, 0) + 1
+    biggest = max(size.values())
+    keep = {r for r, s in size.items() if s >= biggest * keep_ratio}
+    doomed = [v for v in bm.verts if find(piece[v.index]) not in keep]
+    bmesh.ops.delete(bm, geom=doomed, context="VERTS")
+    bm.to_mesh(obj.data)
+    bm.free()
+    obj.data.update()
+    return len(doomed)
+
+
+def prepare_and_export(objs, out_path, height_m=0.3, max_faces=60000, max_tex=2048, clean=True):
     if bpy.context.object and bpy.context.object.mode != "OBJECT":
         bpy.ops.object.mode_set(mode="OBJECT")
     # include children, and turn curves/text (e.g. bevelled stems) into meshes
@@ -58,6 +129,11 @@ def prepare_and_export(objs, out_path, height_m=0.3, max_faces=60000, max_tex=20
     if len(objs) > 1:
         bpy.ops.object.join()
     plant = bpy.context.view_layer.objects.active
+
+    if clean:
+        removed = remove_floaters(plant)
+        if removed:
+            print(f"removed {removed} stray vertices floating apart from the plant")
 
     # scale to real-world height, base centred at the origin
     def bbox():
@@ -117,3 +193,29 @@ def prepare_and_export(objs, out_path, height_m=0.3, max_faces=60000, max_tex=20
     size_kb = os.path.getsize(out_path) / 1024
     print(f"exported {out_path}: {len(plant.data.polygons)} faces, {size_kb:.0f} KB, height {height_m} m")
     return plant
+
+
+def finish_folder(in_dir, out_dir, heights=None, default_height=0.35):
+    """Batch: every .glb in in_dir (e.g. from scripts/generate/photos_to_3d.py)
+    -> cleaned, real-size, web-ready out_dir/<same name>.glb.
+
+        finish_folder("/path/generated", "/path/repo/public/models",
+                      heights={"smoke-bush": 0.9, "jade-plant": 0.3})
+
+    heights are metres including the pot. Each model is built in its own
+    temporary scene so nothing else in the .blend file is touched."""
+    import glob
+
+    heights = heights or {}
+    done = []
+    for path in sorted(glob.glob(os.path.join(in_dir, "*.glb"))):
+        name = os.path.splitext(os.path.basename(path))[0]
+        scn = bpy.data.scenes.new(f"web_{name}")
+        bpy.context.window.scene = scn
+        before = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=path)
+        new = [o for o in bpy.data.objects if o not in before]
+        prepare_and_export(new, os.path.join(out_dir, f"{name}.glb"), height_m=heights.get(name, default_height))
+        done.append(name)
+    print("finished:", ", ".join(done) or "nothing")
+    return done
