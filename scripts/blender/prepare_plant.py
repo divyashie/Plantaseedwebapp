@@ -101,8 +101,15 @@ def prepare_and_export(objs, out_path, height_m=0.3, max_faces=60000, max_tex=20
         kwargs["export_format"] = "GLB"
     if "export_draco_mesh_compression_enable" in props.keys():
         kwargs["export_draco_mesh_compression_enable"] = True
-    if "export_image_format" in props.keys() and "AUTO" in _enum_ids(props, "export_image_format"):
-        kwargs["export_image_format"] = "AUTO"
+    # only this scene (the exporter otherwise walks every scene in the file)
+    if "use_active_scene" in props.keys():
+        kwargs["use_active_scene"] = True
+    # JPEG textures: scans come out as big lossless PNGs; JPEG is ~5x smaller on phones
+    if "export_image_format" in props.keys():
+        fmts = _enum_ids(props, "export_image_format")
+        kwargs["export_image_format"] = "JPEG" if "JPEG" in fmts else "AUTO"
+        if "export_jpeg_quality" in props.keys():
+            kwargs["export_jpeg_quality"] = 85
     bpy.ops.object.select_all(action="DESELECT")
     plant.select_set(True)
     bpy.ops.export_scene.gltf(**kwargs)
