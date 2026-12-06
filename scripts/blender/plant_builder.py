@@ -395,16 +395,25 @@ def roundleaf(t):
 
 def build_trailing(name, photo, leaf_box, seed=3, strands=46, leaf_len=0.016, leaf_w=0.0085,
                    stem_rgb=(0.47, 0.3, 0.3), brighten=1.0, tint=(1.0, 1.0, 1.0), pot="black", hang=(0.12, 0.3),
-                   mound_frac=0.3, leaf_gap=(0.009, 0.013)):
+                   mound_frac=0.3, leaf_gap=(0.009, 0.013), skins=None, leaf_res=(5, 4), mound_rise=(0.01, 0.035),
+                   leaf_thick=0.0017):
     """A trailing plant spilling out of a pot: thin stems arch over the rim and hang down,
-    with small round leaves alternating along them; a few short stems form the mound on top."""
+    with small round leaves alternating along them; a few short stems form the mound on top.
+    skins: optional [(patch, weight), ...] for plants with several leaf colours (turtle vine)."""
     rng = random.Random(seed)
+    srng = random.Random(seed + 99)  # picks leaf skins without disturbing the shape
     nrng = np.random.default_rng(seed)
     scn = new_scene(f"build_{name}")
     coll = scn.collection
-    patch = np.clip(crop(load_photo(photo), leaf_box) * brighten * np.array(tint), 0, 1)
-    leaf_mat = material(f"{name}_Leaf", image=leaf_texture(f"{name}_LeafSkin", patch, roundleaf,
-                                                            rim=tuple(np.clip(patch.mean((0, 1)) * 0.8, 0, 1)), rim_w=0.08, pale_base=0.1), rough=0.4)
+    if skins is None:
+        skins = [(np.clip(crop(load_photo(photo), leaf_box) * brighten * np.array(tint), 0, 1), 1.0)]
+    leaf_mats = []
+    for i, (patch, _) in enumerate(skins):
+        sfx = "" if len(skins) == 1 else str(i)
+        leaf_mats.append(material(f"{name}_Leaf{sfx}", image=leaf_texture(
+            f"{name}_LeafSkin{sfx}", patch, roundleaf, rim=tuple(np.clip(patch.mean((0, 1)) * 0.8, 0, 1)),
+            rim_w=0.08, pale_base=0.1), rough=0.4))
+    weights = [w for _, w in skins]
     stem_mat = material(f"{name}_Stem", color=stem_rgb, rough=0.6)
     soil_mat = material("PottingSoil", image=soil_image("PottingSoilTex", nrng), rough=0.95)
 
@@ -436,7 +445,7 @@ def build_trailing(name, photo, leaf_box, seed=3, strands=46, leaf_len=0.016, le
         mound = rng.random() < mound_frac
         # rise out of the soil and arch toward the rim
         crest_r = R + rng.uniform(0.004, 0.012) if not mound else rng.uniform(0.25, 0.85) * R
-        crest_z = H + rng.uniform(0.006, 0.03) + (rng.uniform(0.01, 0.035) if mound else 0)
+        crest_z = H + rng.uniform(0.006, 0.03) + (rng.uniform(*mound_rise) if mound else 0)
         for i in range(1, 6):
             f = i / 5
             r = r0 + (crest_r - r0) * f
@@ -477,7 +486,8 @@ def build_trailing(name, photo, leaf_box, seed=3, strands=46, leaf_len=0.016, le
                 d = (lateral * 0.75 + outward * 0.45 + t * 0.25).normalized()
                 face = (outward * 0.8 + up * 0.6).normalized()
                 s = rng.uniform(0.8, 1.15) * (1.0 - 0.45 * max(0.0, tipf - 0.6) / 0.4)
-                leaves.append(leaf_matrix(pos + lateral * 0.0015, d, face, s, rng.uniform(-0.5, 0.5)))
+                leaves.append((leaf_matrix(pos + lateral * 0.0015, d, face, s, rng.uniform(-0.5, 0.5)),
+                               srng.choices(range(len(skins)), weights)[0]))
                 side = -side
                 nxt += rng.uniform(*leaf_gap)
             acc += L
@@ -494,11 +504,17 @@ def build_trailing(name, photo, leaf_box, seed=3, strands=46, leaf_len=0.016, le
     stem_obj = bpy.data.objects.new(f"{name}_Stems", me)
     coll.objects.link(stem_obj)
 
-    lme = leaf_mesh(f"{name}LeafMesh", roundleaf, length=leaf_len, half_w=leaf_w, thick=0.0017, cup=0.25, curl=0.05, nt=5, ns=4)
-    leaf_obj = bpy.data.objects.new(f"{name}_Leaves", leaf_batch(f"{name}Leaves", lme, leaves, leaf_mat))
-    coll.objects.link(leaf_obj)
+    lme = leaf_mesh(f"{name}LeafMesh", roundleaf, length=leaf_len, half_w=leaf_w, thick=leaf_thick, cup=0.25, curl=0.05,
+                    nt=leaf_res[0], ns=leaf_res[1])
+    leaf_objs = []
+    for i, mat in enumerate(leaf_mats):
+        mats = [m for m, k in leaves if k == i]
+        sfx = "" if len(leaf_mats) == 1 else str(i)
+        o = bpy.data.objects.new(f"{name}_Leaves{sfx}", leaf_batch(f"{name}Leaves{sfx}", lme, mats, mat))
+        coll.objects.link(o)
+        leaf_objs.append(o)
     print(f"{name}: {len(stems)} stems, {len(leaves)} leaves, hangs to {z_min:.2f} m")
-    return [pot_obj, soil, stem_obj, leaf_obj]
+    return [pot_obj, soil, stem_obj] + leaf_objs
 
 
 def build_flaming_katy(photo="public/images/product-specific/flamingKathyPhoto.jpeg"):

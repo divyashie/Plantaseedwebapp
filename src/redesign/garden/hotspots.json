@@ -12,55 +12,55 @@
     "slug": "stonecrop",
     "position": [
       -0.95,
-      1.101,
+      1.06,
       -2.95
     ],
-    "hasModel": false
+    "hasModel": true
   },
   {
     "slug": "garlic-chive",
     "position": [
       -0.42,
-      1.227,
+      1.29,
       -2.92
     ],
-    "hasModel": false
+    "hasModel": true
   },
   {
     "slug": "doliprane",
     "position": [
       0.1,
-      1.2,
+      1.24,
       -2.95
     ],
-    "hasModel": false
+    "hasModel": true
   },
   {
     "slug": "orchid",
     "position": [
       0.56,
-      1.227,
+      1.29,
       -2.92
     ],
-    "hasModel": false
+    "hasModel": true
   },
   {
     "slug": "depressa",
     "position": [
       -2.15,
-      1.71,
+      1.445,
       0.05
     ],
-    "hasModel": false
+    "hasModel": true
   },
   {
     "slug": "turtle-vine",
     "position": [
       -2.15,
-      1.71,
+      1.495,
       -0.85
     ],
-    "hasModel": false
+    "hasModel": true
   },
   {
     "slug": "flaming-katy",
@@ -75,10 +75,10 @@
     "slug": "oncidium",
     "position": [
       2.07,
-      1.757,
+      1.96,
       -2.43
     ],
-    "hasModel": false
+    "hasModel": true
   },
   {
     "slug": "smoke-bush",
