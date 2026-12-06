@@ -166,6 +166,13 @@ def leaf_mesh(name, outline, length, half_w, thick, cup=0.15, curl=0.12, nt=12, 
 
 def place_leaf(me, coll, name, base, direction, up, scale, twist=0.0):
     """leaf object at `base`, pointing along `direction`, top skin turned toward `up`"""
+    o = bpy.data.objects.new(name, me.copy())  # own copy: export bakes transforms into it
+    coll.objects.link(o)
+    o.matrix_world = leaf_matrix(base, direction, up, scale, twist)
+    return o
+
+
+def leaf_matrix(base, direction, up, scale, twist=0.0):
     y = direction.normalized()
     z = (up - y * up.dot(y))
     if z.length < 1e-6:
@@ -173,10 +180,24 @@ def place_leaf(me, coll, name, base, direction, up, scale, twist=0.0):
     z.normalize()
     x = y.cross(z)
     rot = Matrix((x, y, z)).transposed().to_4x4()
-    o = bpy.data.objects.new(name, me.copy())  # own copy: export bakes transforms into it
-    coll.objects.link(o)
-    o.matrix_world = Matrix.Translation(base) @ rot @ Matrix.Rotation(twist, 4, "Y") @ Matrix.Scale(scale, 4)
-    return o
+    return Matrix.Translation(base) @ rot @ Matrix.Rotation(twist, 4, "Y") @ Matrix.Scale(scale, 4)
+
+
+def leaf_batch(name, leaf_me, matrices, mat):
+    """many leaves as ONE mesh (hundreds of leaves stay light to export and load)"""
+    bm = bmesh.new()
+    nv = len(leaf_me.vertices)
+    for m in matrices:
+        bm.from_mesh(leaf_me)  # appends
+        bm.verts.ensure_lookup_table()
+        bmesh.ops.transform(bm, matrix=m, verts=bm.verts[-nv:])
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    for p in me.polygons:
+        p.use_smooth = True
+    me.materials.append(mat)
+    return me
 
 # ------------------------------------------------------------------ stems & pots
 
@@ -364,3 +385,125 @@ def build_jade(photo, seed=7, leaf_box=(300, 350, 360, 400)):
             objs.append(place_leaf(lme, coll, f"Jade_Leaf_{n_i}", p + out * r * 0.6, d, t, scale, rng.uniform(-0.25, 0.25)))
     print(f"jade: {len(stems)} stems, {len(objs) - 3} leaves, height {z_max:.2f} m")
     return objs
+
+
+def roundleaf(t):
+    """small round, fleshy leaf with a softly pointed tip (Flaming Katy, turtle vine)"""
+    t = np.clip(t, 0.0, 1.0)
+    return np.sqrt(np.clip(4 * t * (1 - t), 0, 1)) * (1 - 0.25 * t ** 4)
+
+
+def build_trailing(name, photo, leaf_box, seed=3, strands=46, leaf_len=0.016, leaf_w=0.0085,
+                   stem_rgb=(0.47, 0.3, 0.3), brighten=1.0, tint=(1.0, 1.0, 1.0), pot="black", hang=(0.12, 0.3),
+                   mound_frac=0.3, leaf_gap=(0.009, 0.013)):
+    """A trailing plant spilling out of a pot: thin stems arch over the rim and hang down,
+    with small round leaves alternating along them; a few short stems form the mound on top."""
+    rng = random.Random(seed)
+    nrng = np.random.default_rng(seed)
+    scn = new_scene(f"build_{name}")
+    coll = scn.collection
+    patch = np.clip(crop(load_photo(photo), leaf_box) * brighten * np.array(tint), 0, 1)
+    leaf_mat = material(f"{name}_Leaf", image=leaf_texture(f"{name}_LeafSkin", patch, roundleaf,
+                                                            rim=tuple(np.clip(patch.mean((0, 1)) * 0.8, 0, 1)), rim_w=0.08, pale_base=0.1), rough=0.4)
+    stem_mat = material(f"{name}_Stem", color=stem_rgb, rough=0.6)
+    soil_mat = material("PottingSoil", image=soil_image("PottingSoilTex", nrng), rough=0.95)
+
+    # pot: black plastic nursery pot with a rolled rim
+    R, H = 0.075, 0.11
+    if pot == "black":
+        pot_mat = material("BlackNurseryPot", color=(0.025, 0.025, 0.025), rough=0.55)
+        prof = [(0.0, 0.0), (0.058, 0.0), (0.06, 0.004), (R - 0.004, H - 0.008), (R + 0.004, H - 0.006),
+                (R + 0.004, H), (R - 0.003, H), (R - 0.006, H - 0.012), (0.0, H - 0.012)]
+    else:
+        pot_mat = material("WhiteCeramic", color=(0.86, 0.86, 0.84), rough=0.22)
+        prof = [(0.0, 0.0), (0.05, 0.0), (R, H * 0.6), (R - 0.002, H), (R - 0.008, H), (0.0, H - 0.01)]
+    pot_obj = bpy.data.objects.new(f"{name}_Pot", lathe(f"{name}Pot", prof))
+    pot_obj.data.materials.append(pot_mat)
+    coll.objects.link(pot_obj)
+    soil_z = H - 0.014
+    soil = bpy.data.objects.new(f"{name}_Soil", disc(f"{name}Soil", R - 0.007, soil_z))
+    soil.data.materials.append(soil_mat)
+    coll.objects.link(soil)
+
+    stems, leaves = [], []
+    up = Vector((0, 0, 1))
+    for k in range(strands):
+        a = 2 * math.pi * k / strands + rng.uniform(-0.12, 0.12)
+        out = Vector((math.cos(a), math.sin(a), 0))
+        r0 = rng.uniform(0.0, R - 0.02)
+        p = Vector((out.x * r0, out.y * r0, soil_z))
+        pts = [p.copy()]
+        mound = rng.random() < mound_frac
+        # rise out of the soil and arch toward the rim
+        crest_r = R + rng.uniform(0.004, 0.012) if not mound else rng.uniform(0.25, 0.85) * R
+        crest_z = H + rng.uniform(0.006, 0.03) + (rng.uniform(0.01, 0.035) if mound else 0)
+        for i in range(1, 6):
+            f = i / 5
+            r = r0 + (crest_r - r0) * f
+            z = soil_z + (crest_z - soil_z) * math.sin(f * math.pi / 2)
+            pts.append(Vector((out.x * r, out.y * r, z)))
+        if not mound:
+            # hang over the rim: drift out a little, then fall, with a gentle sway
+            length = rng.uniform(*hang) * (0.45 if rng.random() < 0.3 else 1.0)
+            sway = Vector((-out.y, out.x, 0)) * rng.uniform(-0.25, 0.25)
+            steps = max(6, int(length / 0.012))
+            for i in range(1, steps + 1):
+                f = i / steps
+                r = crest_r + 0.03 * (1 - math.exp(-4 * f)) + 0.01 * f
+                z = crest_z - length * f ** 1.15 - 0.01 * math.sin(f * math.pi)
+                q = Vector((out.x * r, out.y * r, z)) + sway * length * f * f
+                q += Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), 0)) * 0.002
+                pts.append(q)
+        else:
+            # mound stems end in a short arch outward
+            for i in range(1, 4):
+                pts.append(pts[-1] + (out * 0.012 + up * (0.004 - 0.004 * i)))
+        radii = [0.0014] * (len(pts) - 1) + [0.0006]
+        stems.append((pts, radii))
+        # leaves alternate along the stem, every ~1.1 cm, smaller toward the tip
+        side, total = 1, sum((pts[i + 1] - pts[i]).length for i in range(len(pts) - 1))
+        dist, acc, nxt = 0.0, 0.0, rng.uniform(0.006, 0.012)
+        for i in range(len(pts) - 1):
+            seg = pts[i + 1] - pts[i]
+            L = seg.length
+            while acc + L >= nxt:
+                f = (nxt - acc) / L
+                pos = pts[i] + seg * f
+                t = seg.normalized()
+                outward = Vector((pos.x, pos.y, 0))
+                outward = outward.normalized() if outward.length > 1e-4 else out
+                lateral = t.cross(outward).normalized() * side
+                tipf = nxt / total
+                d = (lateral * 0.75 + outward * 0.45 + t * 0.25).normalized()
+                face = (outward * 0.8 + up * 0.6).normalized()
+                s = rng.uniform(0.8, 1.15) * (1.0 - 0.45 * max(0.0, tipf - 0.6) / 0.4)
+                leaves.append(leaf_matrix(pos + lateral * 0.0015, d, face, s, rng.uniform(-0.5, 0.5)))
+                side = -side
+                nxt += rng.uniform(*leaf_gap)
+            acc += L
+
+    z_min = min(p.z for pts, _ in stems for p in pts)
+    bm = bmesh.new()
+    uv = bm.loops.layers.uv.new("UVMap")
+    for pts, radii in stems:
+        tube(bm, uv, pts, radii, 1.0, segs=5)
+    me = bpy.data.meshes.new(f"{name}Stems")
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(stem_mat)
+    stem_obj = bpy.data.objects.new(f"{name}_Stems", me)
+    coll.objects.link(stem_obj)
+
+    lme = leaf_mesh(f"{name}LeafMesh", roundleaf, length=leaf_len, half_w=leaf_w, thick=0.0017, cup=0.25, curl=0.05, nt=5, ns=4)
+    leaf_obj = bpy.data.objects.new(f"{name}_Leaves", leaf_batch(f"{name}Leaves", lme, leaves, leaf_mat))
+    coll.objects.link(leaf_obj)
+    print(f"{name}: {len(stems)} stems, {len(leaves)} leaves, hangs to {z_min:.2f} m")
+    return [pot_obj, soil, stem_obj, leaf_obj]
+
+
+def build_flaming_katy(photo="public/images/product-specific/flamingKathyPhoto.jpeg"):
+    """Danielle's 'Flaming Katy': soft sage, round fleshy leaves on thin mauve stems,
+    cascading from a black nursery pot"""
+    return build_trailing("FlamingKaty", photo, (566, 586, 598, 618), seed=5, leaf_len=0.019, leaf_w=0.0105,
+                          brighten=0.9, tint=(0.85, 1.0, 0.7), hang=(0.08, 0.3), mound_frac=0.4, strands=74,
+                          leaf_gap=(0.0065, 0.0095))
