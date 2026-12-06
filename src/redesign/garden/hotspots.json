@@ -3,10 +3,10 @@
     "slug": "jade-plant",
     "position": [
       -1.45,
-      1.145,
+      1.14,
       -2.92
     ],
-    "hasModel": false
+    "hasModel": true
   },
   {
     "slug": "stonecrop",
