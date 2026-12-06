@@ -70,6 +70,13 @@ def main() -> None:
         sys.exit(f"no photos found in {src_dir}")
 
     token = os.environ.get("HF_TOKEN")
+    if not token:  # a token saved on disk (~/.cache/huggingface/token) also works
+        try:
+            from huggingface_hub import get_token
+            token = get_token()
+        except Exception:
+            token = None
+    print("using a Hugging Face token" if token else "no Hugging Face token: anonymous quota")
     try:
         client = Client(SPACE, token=token, verbose=False)
     except TypeError:  # older gradio_client versions call it hf_token
