@@ -12,7 +12,8 @@ import './garden.css';
  */
 
 const GARDEN_SRC = '/models/garden.glb';
-const POSTER = '/images/garden/garden-corner.jpg';
+const POSTER = '/images/garden/garden-corner.jpg'; // 2400x1000, full-width banner
+const POSTER_TALL = '/images/garden/garden-corner-tall.jpg'; // 1000x1250, phones
 
 type Spot = { slug: string; position: number[]; hasModel: boolean };
 
@@ -50,10 +51,11 @@ export default function GardenTour() {
             Danielle's garden <em>corner</em>
           </h2>
           <p className="ps-lede">
-            Every plant on the market table, in the hanging baskets and on the palm is one you can take home.
+            Every plant on the market table, in the hanging baskets and by the pool is one you can take home.
             Walk around, then tap a plant to see it up close.
           </p>
         </div>
+      </div>
 
         {/* className stays fixed: the scroll-reveal adds 'ps-in' outside React */}
         <div className="ps-gtour-stage ps-rv" data-mode={mode}>
@@ -66,11 +68,11 @@ export default function GardenTour() {
               alt="A 3D tour of Danielle's sunny garden corner with her plants for sale"
               camera-controls=""
               touch-action="pan-y"
-              camera-orbit="38deg 80deg 7.2m"
-              camera-target="-0.5m 1.2m -1.7m"
-              field-of-view="48deg"
-              min-camera-orbit="-25deg 55deg 2.2m"
-              max-camera-orbit="85deg 90deg 8m"
+              camera-orbit="0deg 76deg 9m"
+              camera-target="2m 0.9m -1m"
+              field-of-view="45deg"
+              min-camera-orbit="-55deg 50deg 2.5m"
+              max-camera-orbit="55deg 88deg 11m"
               min-field-of-view="25deg"
               interpolation-decay="120"
               shadow-intensity="0.8"
@@ -99,7 +101,15 @@ export default function GardenTour() {
             </model-viewer>
           ) : (
             <>
-              <img className="ps-gtour-poster" src={POSTER} alt="Danielle's garden corner, rendered in Blender" loading="lazy" />
+              <picture>
+                <source media="(max-width: 760px)" srcSet={POSTER_TALL} />
+                <img
+                  className="ps-gtour-poster"
+                  src={POSTER}
+                  alt="Danielle's sunny garden with a plant-sale table, hanging baskets, a coconut palm and a tiled pool, rendered in Blender"
+                  loading="lazy"
+                />
+              </picture>
               <button
                 type="button"
                 className="ps-btn ps-gtour-cta"
@@ -114,6 +124,7 @@ export default function GardenTour() {
           {mode === '3d' ? <p className="ps-gtour-hint">Drag to look around · pinch to zoom · tap a plant</p> : null}
         </div>
 
+      <div className="ps-wrap">
         <ul className="ps-gtour-list ps-rv" aria-label="Plants in this garden">
           {spots.map((s) => (
             <li key={s.slug}>
