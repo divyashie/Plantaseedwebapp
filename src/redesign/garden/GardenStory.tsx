@@ -1,18 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
-import './seed.css';
+import './garden.css';
 
 /**
- * Scroll-driven 3D "seed to bloom" story.
- * The section is tall; the canvas sticks while you scroll through it,
- * and scroll position drives the growth. three.js is loaded lazily so
- * it doesn't slow down the first paint of the page.
+ * Scroll-driven 3D garden story: a bare plot grows into a full tropical
+ * garden as you scroll. The section is tall; the canvas sticks while you
+ * scroll through it. three.js is loaded lazily so it doesn't slow down
+ * the first paint of the page.
  */
 
 const STAGES = [
-  { at: 0.0, eyebrow: '01 · Plant', title: <>Every garden starts <em>small</em></>, body: 'One seed, a handful of good soil, and a little faith.' },
-  { at: 0.2, eyebrow: '02 · Root', title: <>First it grows <em>down</em></>, body: 'Before anything shows above ground, roots quietly get to work.' },
-  { at: 0.42, eyebrow: '03 · Rise', title: <>Then it reaches for the <em>light</em></>, body: 'Seed leaves open, the stem climbs, true leaves unfurl.' },
-  { at: 0.78, eyebrow: '04 · Bloom', title: <>And one day, it <em>blooms</em></>, body: 'Grown by hand in Cascavelle. Ready for your garden.' },
+  { at: 0.0, eyebrow: '01 · Prepare', title: <>Every garden starts with <em>good ground</em></>, body: 'Mark out the paths, build the beds, turn over the soil.' },
+  { at: 0.2, eyebrow: '02 · Plant', title: <>Then come the <em>plants</em></>, body: 'Palms for shade, agaves for the sunny corners, ferns where it stays cool.' },
+  { at: 0.45, eyebrow: '03 · Grow', title: <>Give it a season to <em>grow</em></>, body: 'Water, sunshine and a little patience. Mauritius does the rest.' },
+  { at: 0.72, eyebrow: '04 · Bloom', title: <>And it becomes <em>your garden</em></>, body: 'Every plant here is grown by hand in Cascavelle. Pick yours and we\'ll help you plant it.' },
 ];
 
 function stageIndex(p: number) {
@@ -48,11 +48,11 @@ export default function SeedToPlant() {
       api?.setPointer((e.clientX / window.innerWidth) * 2 - 1, -((e.clientY / window.innerHeight) * 2 - 1));
     };
 
-    import('./seedScene')
-      .then(({ createSeedScene }) => {
+    import('./gardenScene')
+      .then(({ createGardenScene }) => {
         if (cancelled) return;
         try {
-          api = createSeedScene(canvas, { reducedMotion: reduced });
+          api = createGardenScene(canvas, { reducedMotion: reduced });
           read();
         } catch {
           setFailed(true); // no WebGL — show the photo fallback
@@ -77,13 +77,14 @@ export default function SeedToPlant() {
   const active = stageIndex(progress);
 
   return (
-    <section className="ps-grow" ref={sectionRef} aria-label="From seed to bloom">
+    <section className="ps-grow" ref={sectionRef} aria-label="From bare ground to a full garden">
       <div className="ps-grow-sticky">
         {failed ? (
-          <img className="ps-grow-fallback" src="/images/hero/pink-hibiscus-garden.jpg" alt="A pink hibiscus in bloom" />
+          <img className="ps-grow-fallback" src="/images/hero/garden-landscape-overview.jpg" alt="A lush tropical garden" />
         ) : (
           <canvas ref={canvasRef} className="ps-grow-canvas" aria-hidden="true" />
         )}
+        <div className="ps-grow-scrim" aria-hidden="true" />
 
         <div className="ps-grow-copy">
           {STAGES.map((s, i) => (
@@ -106,7 +107,7 @@ export default function SeedToPlant() {
         </div>
 
         <div className={`ps-grow-hint${progress > 0.03 ? ' is-gone' : ''}`} aria-hidden="true">
-          Scroll to grow ↓
+          Scroll to grow the garden ↓
         </div>
       </div>
     </section>
