@@ -12,6 +12,7 @@ import { applySeo } from '../lib/seo';
 import { useReveal } from './useReveal';
 import { useTilt } from './useTilt';
 import './redesign.css';
+import SeedToPlant from './seed/SeedToPlant';
 
 
 /* ------------------------------------------------------------------ */
@@ -1399,6 +1400,7 @@ export default function Redesign() {
     <div className="ps-root" ref={ref}>
       <Nav />
       <Hero />
+      <SeedToPlant />
       <Story />
       <GardenPlanner />
       <Plants />
