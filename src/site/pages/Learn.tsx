@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { faqs, plantingSteps, sections } from '../../lib/content';
+import SeedToPlant from '../seed/SeedToPlant';
 import { PageHead, usePageSeo, waLink } from '../shared';
 
 const { ebook } = sections;
@@ -32,7 +33,9 @@ export default function Learn() {
         </div>
       </PageHead>
 
-      <section className="ps-section ps-section--top" id="steps">
+      <SeedToPlant />
+
+      <section className="ps-section" id="steps">
         <div className="ps-wrap">
           <h2 className="ps-h2">Six steps</h2>
           <ol className="ps-guide">
