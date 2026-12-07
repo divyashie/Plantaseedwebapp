@@ -182,7 +182,7 @@ collections:
     fields:
       - { label: "Title", name: "title", widget: "string" }
       - { label: "Description", name: "description", widget: "text", required: false }
-      - { label: "YouTube Video ID", name: "videoId", widget: "string", required: false, hint: "e.g., dQw4w9WgXcQ from youtube.com/watch?v=dQw4w9WgXcQ" }
+      - { label: "YouTube Video ID", name: "videoId", widget: "string", required: false, hint: "Paste the YouTube link (or just the ID, e.g. dQw4w9WgXcQ). Either works." }
       - { label: "Full Embed URL (for playlists)", name: "embedUrl", widget: "string", required: false, hint: "Use this instead of Video ID for YouTube playlists" }
       - { label: "Display Order", name: "order", widget: "number", default: 0 }
 

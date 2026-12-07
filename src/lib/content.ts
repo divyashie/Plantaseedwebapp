@@ -400,8 +400,19 @@ const videoModules = import.meta.glob<string>('../../content/music/*.md', {
   eager: true
 });
 
+/** the 11-character video id from any YouTube link (watch, youtu.be, embed, shorts) or a bare id */
+export function youtubeId(value?: string): string | undefined {
+  if (!value) return undefined;
+  const v = value.trim();
+  if (/^[\w-]{11}$/.test(v)) return v;
+  const m = v.match(/(?:[?&]v=|youtu\.be\/|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/);
+  return m ? m[1] : undefined;
+}
+
+// a full YouTube link pasted in either field still gives a thumbnail and a player
 export const musicVideos: MusicVideo[] = Object.values(videoModules)
   .map(content => parseFrontmatter<MusicVideo>(content))
+  .map(v => ({ ...v, videoId: youtubeId(v.videoId) ?? youtubeId(v.embedUrl) ?? v.videoId }))
   .sort((a, b) => (a.order || 0) - (b.order || 0));
 
 // Load FAQs from markdown files
