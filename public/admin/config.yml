@@ -64,6 +64,20 @@ collections:
               - { label: "Order", name: "order", widget: "number" }
               - { label: "Visible", name: "visible", widget: "boolean", default: true }
 
+      - name: "festive"
+        label: "🎄 Christmas & New Year"
+        file: "content/settings/festive.json"
+        fields:
+          - { label: "Switch on the festive look", name: "enabled", widget: "boolean", default: true }
+          - { label: "Show from", name: "startDate", widget: "datetime", format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false }
+          - { label: "Show until", name: "endDate", widget: "datetime", format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false }
+          - { label: "Banner message (top of every page)", name: "bannerText", widget: "string" }
+          - { label: "Hide the banner after (last order day)", name: "orderByDate", widget: "datetime", format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false, required: false }
+          - { label: "Present hunt in the 3D garden", name: "huntEnabled", widget: "boolean", default: true }
+          - { label: "Present hunt title", name: "huntTitle", widget: "string" }
+          - { label: "Prize for finding all 5 presents", name: "huntPrize", widget: "string" }
+          - { label: "'This is a gift' option in the basket", name: "giftOptionEnabled", widget: "boolean", default: true }
+
   # ============================================
   # ABOUT SECTION
   # ============================================

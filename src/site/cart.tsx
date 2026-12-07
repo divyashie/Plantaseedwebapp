@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { festive, giftOptionOn, showOrderBy } from './festive';
 import { Plant, price, shopPlants, waBase, WhatsAppIcon } from './shared';
 
 /**
@@ -121,12 +122,20 @@ function CartDrawer() {
     };
   }, [open, setOpen]);
 
+  const [isGift, setIsGift] = useState(false);
+  const [giftFor, setGiftFor] = useState('');
+  const [giftNote, setGiftNote] = useState('');
+
   const currency = lines[0]?.plant.currency ?? 'Rs';
   const checkoutHref = useMemo(() => {
     const list = lines.map((l) => `• ${l.qty} × ${l.plant.title} (${price(l.plant)})`).join('\n');
-    const msg = `Hi Danielle! I'd like to order these plants:\n\n${list}\n\nTotal: ${currency} ${total}`;
+    let msg = `Hi Danielle! I'd like to order these plants:\n\n${list}\n\nTotal: ${currency} ${total}`;
+    if (giftOptionOn && isGift) {
+      msg += `\n\n🎁 It's a gift${giftFor.trim() ? ` for ${giftFor.trim()}` : ''}.`;
+      if (giftNote.trim()) msg += `\nCard message: "${giftNote.trim()}"`;
+    }
     return `${waBase}?text=${encodeURIComponent(msg)}`;
-  }, [lines, total, currency]);
+  }, [lines, total, currency, isGift, giftFor, giftNote]);
 
   return (
     <>
@@ -182,6 +191,27 @@ function CartDrawer() {
                 {currency} {total}
               </strong>
             </div>
+            {giftOptionOn ? (
+              <div className="ps-giftopt">
+                <label className="ps-giftopt-check">
+                  <input type="checkbox" checked={isGift} onChange={(e) => setIsGift(e.target.checked)} />
+                  <span>🎁 This is a gift</span>
+                </label>
+                {isGift ? (
+                  <div className="ps-giftopt-fields">
+                    <label>
+                      Who is it for?
+                      <input type="text" value={giftFor} maxLength={60} onChange={(e) => setGiftFor(e.target.value)} placeholder="e.g. Mum" />
+                    </label>
+                    <label>
+                      Message for the card (optional)
+                      <textarea value={giftNote} maxLength={200} rows={2} onChange={(e) => setGiftNote(e.target.value)} placeholder="Merry Christmas! Love, …" />
+                    </label>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+            {showOrderBy ? <p className="ps-drawer-xmas">{festive.bannerText}</p> : null}
             <a className="ps-btn ps-btn--wa ps-btn--block" href={checkoutHref} target="_blank" rel="noopener noreferrer">
               <WhatsAppIcon />
               Send order on WhatsApp

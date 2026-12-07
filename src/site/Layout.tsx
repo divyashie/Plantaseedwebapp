@@ -4,6 +4,7 @@ import { settings } from '../lib/content';
 import { useCart } from './cart';
 import { BasketIcon, contact, general, waBase, WhatsAppIcon } from './shared';
 import { useReveal } from './useReveal';
+import { festive, huntOn, showOrderBy } from './festive';
 
 /* CMS menu values (content/settings/navigation.json) -> pages */
 const ROUTES: Record<string, string> = {
@@ -123,6 +124,42 @@ function Header() {
   );
 }
 
+function FestiveBanner() {
+  const KEY = `plantaseed-banner-${festive.startDate}`;
+  const [hidden, setHidden] = useState(() => {
+    try {
+      return window.sessionStorage.getItem(KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+  if (hidden) return null;
+  const close = () => {
+    setHidden(true);
+    try {
+      window.sessionStorage.setItem(KEY, '1');
+    } catch {
+      /* fine: it just comes back next visit */
+    }
+  };
+  return (
+    <div className="ps-xmas-banner" role="region" aria-label="Christmas orders">
+      <p>
+        <span aria-hidden="true">🎄</span> {festive.bannerText}
+        {huntOn ? (
+          <>
+            {' '}
+            <Link to="/garden">Find the hidden presents →</Link>
+          </>
+        ) : null}
+      </p>
+      <button type="button" onClick={close} aria-label="Hide this message">
+        ×
+      </button>
+    </div>
+  );
+}
+
 function Footer() {
   return (
     <footer className="ps-footer">
@@ -195,6 +232,7 @@ export default function Layout() {
       <a className="ps-skip" href="#main">
         Skip to content
       </a>
+      {showOrderBy ? <FestiveBanner /> : null}
       <Header />
       <main id="main" tabIndex={-1}>
         <Suspense fallback={<div className="ps-page-loading" aria-label="Loading" />}>

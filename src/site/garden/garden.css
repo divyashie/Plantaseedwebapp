@@ -75,3 +75,49 @@
 @media (prefers-reduced-motion: reduce) {
   .ps-gtour-dot { animation: none; }
 }
+
+/* ---------- Christmas present hunt ---------- */
+.ps-hunt-gift {
+  /* an invisible tap target over each hidden present; it lights up once found */
+  /* model-viewer already centres a hotspot on its point: no extra offset here */
+  width: 68px; height: 68px; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+  background: transparent;
+  display: grid; place-items: center; color: #fff; font-size: 1.15rem;
+  -webkit-tap-highlight-color: transparent;
+}
+.ps-hunt-gift:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.ps-hunt-gift.is-found {
+  width: 34px; height: 34px; background: #c9921f; border: 2px solid #fff;
+  box-shadow: 0 0 0 6px rgba(255, 210, 90, 0.35), 0 6px 16px rgba(0, 0, 0, 0.3);
+  animation: ps-hunt-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes ps-hunt-pop { from { transform: scale(0.2); } to { transform: scale(1); } }
+.ps-gtour-poster--tap { cursor: pointer; }
+.ps-hunt-count {
+  position: absolute; top: 14px; left: 14px; margin: 0; z-index: 2;
+  display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
+  background: rgba(20, 48, 31, 0.9); color: #f7f3e8; font-size: 0.85rem; font-weight: 700;
+}
+.ps-hunt-count button {
+  border: 0; border-radius: 999px; padding: 4px 10px; background: var(--sun); color: var(--forest);
+  font: inherit; font-size: 0.78rem; cursor: pointer;
+}
+.ps-hunt-win {
+  position: absolute; z-index: 3; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(92%, 400px); padding: 26px 26px 20px; border-radius: 22px; text-align: center;
+  background: #fffdf7; color: var(--ink); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  animation: ps-hunt-pop-in 0.35s ease-out;
+}
+@keyframes ps-hunt-pop-in { from { opacity: 0; transform: translate(-50%, -44%); } }
+.ps-hunt-win h3 { font-family: var(--display); font-size: 2rem; font-weight: 400; margin: 4px 0 8px; color: var(--forest); }
+.ps-hunt-win p { margin: 0 0 12px; }
+.ps-hunt-win-kicker { font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: #b23361; font-weight: 800; }
+.ps-hunt-code {
+  display: inline-block; padding: 8px 16px; border-radius: 10px; border: 2px dashed #c9921f;
+  font-weight: 800; letter-spacing: 0.12em; font-size: 1.15rem;
+}
+.ps-hunt-close { display: block; margin: 10px auto 0; border: 0; background: none; color: var(--ink-2); text-decoration: underline; cursor: pointer; font: inherit; }
+.ps-hunt-intro { margin-top: 28px; padding: 22px 24px; border-radius: 20px; background: #fbf3e2; border: 1px solid #ecd9ad; }
+.ps-hunt-intro h2 { font-family: var(--display); font-weight: 400; font-size: clamp(1.6rem, 3vw, 2.2rem); margin: 0 0 6px; color: var(--forest); }
+.ps-hunt-intro p { margin: 0; color: var(--ink-2); max-width: 62ch; }
+@media (prefers-reduced-motion: reduce) { .ps-hunt-gift.is-found, .ps-hunt-win { animation: none; } }

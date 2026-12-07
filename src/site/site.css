@@ -549,3 +549,28 @@
   .ps-hero-side, .ps-tile-disc { animation: none; }
   .ps-root *, .ps-drawer, .ps-toast { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
 }
+
+/* ---------- Christmas & New Year (content/settings/festive.json) ---------- */
+.ps-xmas-banner {
+  position: relative; z-index: 51; display: flex; align-items: center; justify-content: center; gap: 12px;
+  padding: 9px 48px; background: #8e1b2d; color: #fbeee0; font-size: 0.88rem; font-weight: 600; text-align: center;
+}
+.ps-xmas-banner p { margin: 0; }
+.ps-root .ps-xmas-banner a { color: #ffd98a; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.ps-xmas-banner button {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  width: 30px; height: 30px; border: 0; border-radius: 50%; background: transparent; color: inherit; font-size: 1.3rem; cursor: pointer;
+}
+.ps-xmas-banner button:hover { background: rgba(255, 255, 255, 0.12); }
+@media (max-width: 600px) { .ps-xmas-banner { font-size: 0.8rem; padding: 8px 40px 8px 14px; justify-content: flex-start; text-align: left; } }
+
+.ps-giftopt { margin: 0 0 14px; padding: 12px 14px; border-radius: 14px; background: #fbf3e2; border: 1px solid #ecd9ad; }
+.ps-giftopt-check { display: flex; align-items: center; gap: 10px; font-weight: 700; cursor: pointer; }
+.ps-giftopt-check input { width: 18px; height: 18px; accent-color: #8e1b2d; }
+.ps-giftopt-fields { display: grid; gap: 10px; margin-top: 12px; }
+.ps-giftopt-fields label { display: grid; gap: 4px; font-size: 0.82rem; font-weight: 600; color: var(--ink-2); }
+.ps-giftopt-fields input, .ps-giftopt-fields textarea {
+  font: inherit; font-size: 0.95rem; font-weight: 400; color: var(--ink); padding: 9px 11px;
+  border-radius: 10px; border: 1px solid var(--line); background: #fff; resize: vertical;
+}
+.ps-drawer-xmas { margin: 0 0 12px; font-size: 0.82rem; color: #8e1b2d; font-weight: 600; }

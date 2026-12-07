@@ -164,7 +164,7 @@ def assemble(models_dir):
 
 
 # textures are capped for the web export (tiled surfaces repeat, so 512 px holds up)
-WEB_TEX_FULL = ("gravel_floor", "stone_pavers", "white_stucco", "palm_tree_bark")
+WEB_TEX_FULL = ("lawn_", "stone_pavers", "white_stucco", "palm_tree_bark")
 
 
 def _scene_images(scn):
