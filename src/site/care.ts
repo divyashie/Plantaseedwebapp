@@ -29,10 +29,10 @@ export const LIGHT_OPTIONS: { key: LightKey; label: string; hint: string }[] = [
 ];
 
 export const REGIONS: { key: RegionKey; label: string; blurb: string }[] = [
-  { key: 'west', label: 'West Coast', blurb: 'Black River, Flic-en-Flac, Tamarin — hot and the driest part of the island' },
-  { key: 'north', label: 'North Coast', blurb: 'Grand Baie, Trou aux Biches, Pereybère — warm and coastal' },
-  { key: 'plateau', label: 'Central Plateau', blurb: 'Curepipe, Vacoas, Moka — cooler, wetter, more overcast' },
-  { key: 'east', label: 'East Coast', blurb: 'Belle Mare, Flacq, Trou d’Eau Douce — humid with steady trade winds' },
+  { key: 'west', label: 'West Coast', blurb: 'Hot and the driest part of the island: Black River, Flic-en-Flac, Tamarin' },
+  { key: 'north', label: 'North Coast', blurb: 'Warm and coastal: Grand Baie, Trou aux Biches, Pereybère' },
+  { key: 'plateau', label: 'Central Plateau', blurb: 'Cooler, wetter and often cloudy: Curepipe, Vacoas, Moka' },
+  { key: 'east', label: 'East Coast', blurb: 'Humid, with steady trade winds: Belle Mare, Flacq, Trou d’Eau Douce' },
 ];
 
 const CATEGORY_DEFAULT_TAGS: Record<string, PlantTag> = {
@@ -50,7 +50,7 @@ const PLANT_CARE_TAGS: Record<string, PlantTag> = {
     water: 'Low',
     skill: 'Easy',
     regionTip: {
-      west: 'Loves the dry West Coast sun — one of the easiest picks there.',
+      west: 'Loves the dry West Coast sun, so it is one of the easiest picks there.',
       plateau: 'Give it your sunniest spot and let the soil dry out between waterings in the wetter Plateau air.',
     },
   },
@@ -70,7 +70,7 @@ const PLANT_CARE_TAGS: Record<string, PlantTag> = {
     water: 'Low',
     skill: 'Easy',
     regionTip: {
-      plateau: 'Keep it under cover from heavy Plateau rain — it prefers to dry out between waterings.',
+      plateau: 'Keep it under cover from heavy Plateau rain, as it likes to dry out between waterings.',
     },
   },
   'Golden Pothos': {

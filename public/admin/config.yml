@@ -101,7 +101,7 @@ collections:
   # SHOP SECTION (CATALOG HEADER)
   # ============================================
   - name: "shop"
-    label: "🌱 Plants Shop — Page Settings"
+    label: "🌱 Plants Shop: Page Settings"
     files:
       - name: "shop-settings"
         label: "Shop Settings"
