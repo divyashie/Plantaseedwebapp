@@ -77,51 +77,49 @@ function Header() {
     return () => document.removeEventListener('keydown', onKey);
   }, [menuOpen]);
 
+  // the original Plant a Seed bar; the basket and the phone menu button are the only additions
   return (
-    <header className={`ps-header${menuOpen ? ' is-menu' : ''}`}>
-      <div className="ps-header-in">
-        <Link className="ps-brand" to="/" aria-label={`${general.siteName}, home`}>
-          <img src="/images/logo.jpeg" alt="" width="36" height="36" />
-          <span>{general.siteName}</span>
+    <nav className={`ps-nav${menuOpen ? ' is-open' : ''}`} aria-label="Main">
+      <div className="ps-nav-in">
+        <Link className="ps-brand" to="/">
+          <img src="/images/logo.jpeg" alt="Plant A Seed" />
+          {general.siteName}
         </Link>
-
-        <nav id="ps-menu" className="ps-menu" aria-label="Main">
+        <div className="ps-nav-links" id="ps-nav-links">
           {NAV.map((l) => (
             <NavLink key={l.to} to={l.to} className={({ isActive }) => (isActive ? 'is-active' : undefined)}>
               {l.label}
             </NavLink>
           ))}
-          <a className="ps-menu-wa" href={waBase} target="_blank" rel="noopener noreferrer">
-            <WhatsAppIcon />
-            Message Danielle
+          <a className="ps-nav-cta ps-nav-cta--menu" href={waBase} target="_blank" rel="noopener noreferrer">
+            Order on WhatsApp
           </a>
-        </nav>
-
-        <div className="ps-header-actions">
-          <button
-            type="button"
-            className="ps-basket-btn"
-            onClick={() => setOpen(true)}
-            aria-label={count ? `Basket, ${count} ${count === 1 ? 'plant' : 'plants'}` : 'Basket, empty'}
-          >
-            <BasketIcon />
-            <span className="ps-basket-label">Basket</span>
-            {count ? <span className="ps-badge">{count}</span> : null}
-          </button>
-          <button
-            type="button"
-            className="ps-burger"
-            aria-expanded={menuOpen}
-            aria-controls="ps-menu"
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-            onClick={() => setMenuOpen((o) => !o)}
-          >
-            <span />
-            <span />
-          </button>
         </div>
+        <button
+          type="button"
+          className="ps-nav-basket"
+          onClick={() => setOpen(true)}
+          aria-label={count ? `Basket, ${count} ${count === 1 ? 'plant' : 'plants'}` : 'Basket, empty'}
+        >
+          <BasketIcon />
+          {count ? <span className="ps-badge">{count}</span> : null}
+        </button>
+        <a className="ps-nav-cta" href={waBase} target="_blank" rel="noopener noreferrer">
+          Order on WhatsApp
+        </a>
+        <button
+          type="button"
+          className="ps-nav-toggle"
+          aria-expanded={menuOpen}
+          aria-controls="ps-nav-links"
+          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+          onClick={() => setMenuOpen((o) => !o)}
+        >
+          <span />
+          <span />
+        </button>
       </div>
-    </header>
+    </nav>
   );
 }
 
