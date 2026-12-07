@@ -38,3 +38,6 @@ yarn-error.log*
 .parcel-cache/
 .vite/
 *.tsbuildinfo
+scripts/scan/scan_plant
+__pycache__/
+.venv-3d/

@@ -60,9 +60,23 @@ collections:
             widget: "list"
             fields:
               - { label: "Label (shown in nav)", name: "label", widget: "string" }
-              - { label: "Tab", name: "value", widget: "select", options: ["about","ebook","digital","products","shop","music","guide","gallery","contact"] }
+              - { label: "Tab", name: "value", widget: "select", options: ["shop","garden","guide","ebook","digital","products","music","gallery","about","contact"] }
               - { label: "Order", name: "order", widget: "number" }
               - { label: "Visible", name: "visible", widget: "boolean", default: true }
+
+      - name: "festive"
+        label: "🎄 Christmas & New Year"
+        file: "content/settings/festive.json"
+        fields:
+          - { label: "Switch on the festive look", name: "enabled", widget: "boolean", default: true }
+          - { label: "Show from", name: "startDate", widget: "datetime", format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false }
+          - { label: "Show until", name: "endDate", widget: "datetime", format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false }
+          - { label: "Banner message (top of every page)", name: "bannerText", widget: "string" }
+          - { label: "Hide the banner after (last order day)", name: "orderByDate", widget: "datetime", format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false, required: false }
+          - { label: "Present hunt in the 3D garden", name: "huntEnabled", widget: "boolean", default: true }
+          - { label: "Present hunt title", name: "huntTitle", widget: "string" }
+          - { label: "Prize for finding all 5 presents", name: "huntPrize", widget: "string" }
+          - { label: "'This is a gift' option in the basket", name: "giftOptionEnabled", widget: "boolean", default: true }
 
   # ============================================
   # ABOUT SECTION
@@ -87,7 +101,7 @@ collections:
   # SHOP SECTION (CATALOG HEADER)
   # ============================================
   - name: "shop"
-    label: "🌱 Plants Shop — Page Settings"
+    label: "🌱 Plants Shop: Page Settings"
     files:
       - name: "shop-settings"
         label: "Shop Settings"
@@ -112,6 +126,7 @@ collections:
       - { label: "Currency", name: "currency", widget: "string", default: "Rs" }
       - { label: "Description", name: "description", widget: "text" }
       - { label: "Product Image", name: "image", widget: "image" }
+      - { label: "3D Model (.glb, optional)", name: "model", widget: "file", required: false, media_folder: "/public/models", public_folder: "/models", hint: "Upload the plant's .glb file to show a 'View in 3D' button customers can spin and zoom." }
       - { label: "WhatsApp Message", name: "whatsappMessage", widget: "string", hint: "Pre-filled message when someone taps WhatsApp about this plant, e.g. \"Hi Danielle! I'd like to pre-order a Jade Plant for Rs 50\"" }
       - { label: "Display Order (lower shows first)", name: "order", widget: "number", value_type: "int", default: 0, required: false }
       - { label: "Available for Sale", name: "available", widget: "boolean", default: true }
@@ -167,7 +182,7 @@ collections:
     fields:
       - { label: "Title", name: "title", widget: "string" }
       - { label: "Description", name: "description", widget: "text", required: false }
-      - { label: "YouTube Video ID", name: "videoId", widget: "string", required: false, hint: "e.g., dQw4w9WgXcQ from youtube.com/watch?v=dQw4w9WgXcQ" }
+      - { label: "YouTube Video ID", name: "videoId", widget: "string", required: false, hint: "Paste the YouTube link (or just the ID, e.g. dQw4w9WgXcQ). Either works." }
       - { label: "Full Embed URL (for playlists)", name: "embedUrl", widget: "string", required: false, hint: "Use this instead of Video ID for YouTube playlists" }
       - { label: "Display Order", name: "order", widget: "number", default: 0 }
 

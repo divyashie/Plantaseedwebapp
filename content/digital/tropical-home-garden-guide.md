@@ -1,6 +1,6 @@
 ---
 title: "Tropical Home Garden Guide"
-subtitle: "eBook — Mauritius Edition"
+subtitle: "eBook, Mauritius edition"
 price: "$9.99"
 originalPrice: "$16.00"
 description: "Grow a lush tropical garden at home with this Mauritius-focused guide. Covers climate, soil, watering, and best local plants."

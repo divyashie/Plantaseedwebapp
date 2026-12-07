@@ -3,7 +3,7 @@ title: "Complete Grower's Bundle"
 subtitle: "All-in-one digital library"
 price: "$24.99"
 originalPrice: "$49.00"
-description: "Get the full Plant a Seed digital library in one download — all eBooks, printables, and planting calendars in a single bundle."
+description: "Get the full Plant a Seed digital library in one download, with every eBook, printable, and planting calendar included."
 features:
   - "All 6 eBooks & guides"
   - "All printable calendars"

@@ -1,6 +1,6 @@
 ---
 title: "Seasonal Planting Calendar Bundle"
-subtitle: "Printable — All Climate Zones"
+subtitle: "Printable for all climate zones"
 price: "$6.00"
 originalPrice: "$12.00"
 description: "12 beautifully designed monthly planting calendars adapted for tropical, temperate, and subtropical zones."

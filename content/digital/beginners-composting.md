@@ -1,6 +1,6 @@
 ---
 title: "Beginners Guide to Composting"
-subtitle: "eBook — Zero Waste Gardening"
+subtitle: "Zero waste gardening eBook"
 price: "$7.00"
 originalPrice: "$11.00"
 description: "Turn kitchen scraps into garden gold. This beginner-friendly guide walks you through hot composting, worm bins, and bokashi."

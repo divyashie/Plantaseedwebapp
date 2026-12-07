@@ -44,7 +44,7 @@ export function applySeo(data: SeoData) {
   setPropertyMeta('og:description', description);
   setPropertyMeta('og:type', 'website');
   setPropertyMeta('og:image', image);
-  setPropertyMeta('og:url', `https://plantaseedmauritius.com${path}`);
+  setPropertyMeta('og:url', `https://www.plantaseed.store${path}`);
   setMeta('twitter:card', 'summary_large_image');
   setMeta('twitter:title', title);
   setMeta('twitter:description', description);
@@ -56,5 +56,5 @@ export function applySeo(data: SeoData) {
     canonical.rel = 'canonical';
     document.head.appendChild(canonical);
   }
-  canonical.href = `https://plantaseedmauritius.com${path}`;
+  canonical.href = `https://www.plantaseed.store${path}`;
 }

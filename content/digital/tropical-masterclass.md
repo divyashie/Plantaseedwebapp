@@ -1,6 +1,6 @@
 ---
 title: "Tropical Flower Masterclass"
-subtitle: "Video Course — 8 Modules"
+subtitle: "Video course in 8 modules"
 price: "$39.99"
 originalPrice: "$59.99"
 description: "Learn to grow stunning tropical flowers from seed with Danielle's 8-module video course. Subtitled in 4 languages."
