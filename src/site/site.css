@@ -575,3 +575,51 @@
   border-radius: 10px; border: 1px solid var(--line); background: #fff; resize: vertical;
 }
 .ps-drawer-xmas { margin: 0 0 12px; font-size: 0.82rem; color: #8e1b2d; font-weight: 600; }
+
+/* ---------- Music: play on the page, with notes floating up from the song ---------- */
+.ps-song-wrap { position: relative; display: flex; }
+.ps-song-wrap > .ps-song { flex: 1; }
+.ps-song-playbtn { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; padding: 0; background: none; cursor: pointer; }
+.ps-song-playbtn:focus-visible { outline: 3px solid var(--sun); outline-offset: -3px; }
+.ps-song-playbtn:hover .ps-song-play { transform: translate(-50%, -50%) scale(1.08); }
+.ps-song-art iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.ps-song-wrap.is-playing .ps-song { box-shadow: 0 0 0 2px #d6487b, var(--shadow); }
+.ps-song-n { display: inline-flex; align-items: center; gap: 8px; }
+.is-playing .ps-song-n { color: #b23361; }
+.ps-song-actions { margin-top: auto; display: flex; align-items: center; flex-wrap: wrap; gap: 18px; }
+.ps-song-body .ps-song-actions .ps-more { margin-top: 0; }
+.ps-song-toggle {
+  border: 0; border-radius: 999px; padding: 0.55em 1.2em; cursor: pointer;
+  background: #d6487b; color: #fff; font: inherit; font-weight: 700; font-size: 0.9rem; transition: background 0.2s;
+}
+.ps-root .ps-song-toggle { color: #fff; } /* beats the site-wide button colour reset */
+.ps-song-toggle:hover { background: #b23361; }
+.is-playing .ps-song-toggle { background: var(--forest); }
+
+/* equaliser bars next to "Now playing" */
+.ps-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+.ps-eq i { width: 3px; height: 100%; border-radius: 2px; background: currentColor; transform-origin: bottom; animation: ps-eq 0.9s ease-in-out infinite; }
+.ps-eq i:nth-child(2) { animation-delay: -0.3s; }
+.ps-eq i:nth-child(3) { animation-delay: -0.55s; }
+.ps-eq i:nth-child(4) { animation-delay: -0.15s; }
+@keyframes ps-eq { 0%, 100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }
+
+/* notes rise from the top edge of the playing card */
+.ps-notes { position: absolute; left: 0; right: 0; top: -150px; height: 190px; pointer-events: none; z-index: 2; overflow: visible; }
+.ps-notes span {
+  position: absolute; bottom: 0; left: var(--x); font-size: var(--s); line-height: 1; opacity: 0;
+  color: #d6487b; text-shadow: 0 2px 6px rgba(23, 61, 39, 0.15);
+  animation: ps-note-rise var(--t) ease-out var(--d) infinite;
+}
+.ps-notes span:nth-child(3n + 2) { color: var(--leaf-ink); }
+.ps-notes span:nth-child(3n) { color: #c9921f; }
+@keyframes ps-note-rise {
+  0% { opacity: 0; transform: translate(0, 0) rotate(-8deg) scale(0.7); }
+  15% { opacity: 0.95; }
+  50% { transform: translate(var(--sway), -70px) rotate(8deg) scale(1); }
+  100% { opacity: 0; transform: translate(0, -150px) rotate(-6deg) scale(1.1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ps-notes { display: none; }
+  .ps-eq i { animation: none; transform: scaleY(0.7); }
+}
