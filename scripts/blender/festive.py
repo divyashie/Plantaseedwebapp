@@ -30,7 +30,7 @@ GIFT_SPOTS = [
     ("hibiscus", (-2.42, -0.92), 0.2),     # under the hibiscus bush
     ("pool-pot", (2.66, 2.08), 0.2),       # behind the big pot by the pool
     ("chair", (5.53, 2.42), 1.2),          # on a patio chair seat
-    ("young-palm", (6.92, -0.52), 0.2),    # at the foot of the young palm
+    ("young-palm", (4.1, 3.0), 0.2),       # at the foot of the young palm, behind the big one
     ("table", (-0.9, 2.97), 0.42),         # under the market table
 ]
 

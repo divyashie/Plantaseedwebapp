@@ -277,7 +277,7 @@ def new_scene(name):
 # ------------------------------------------------------------------ plants
 
 
-def build_jade(photo, seed=7, leaf_box=(300, 350, 360, 400)):
+def build_jade(photo, seed=7, leaf_box=(300, 350, 360, 400), gain=1.65):
     """Jade plant (Crassula ovata) like Danielle's: white round pot, a woody trunk
     splitting into a few green branches, thick glossy spoon-shaped leaves in
     opposite pairs with red-brown rims, bare lower stems."""
@@ -287,7 +287,7 @@ def build_jade(photo, seed=7, leaf_box=(300, 350, 360, 400)):
     coll = scn.collection
 
     # materials from her photo
-    patch = np.clip(crop(load_photo(photo), leaf_box) * 1.65, 0, 1)  # her photo is a little dim
+    patch = np.clip(crop(load_photo(photo), leaf_box) * gain, 0, 1)  # the first photo is a little dim
     leaf_mat = material("JadeLeaf", image=leaf_texture("JadeLeafSkin", patch, obovate), rough=0.45)
     stem_mat = material("JadeStem", image=gradient_image("JadeStemRamp", [
         (0.0, (0.26, 0.19, 0.12)), (0.28, (0.36, 0.27, 0.16)), (0.42, (0.3, 0.38, 0.17)), (1.0, (0.3, 0.42, 0.2))]), rough=0.55)

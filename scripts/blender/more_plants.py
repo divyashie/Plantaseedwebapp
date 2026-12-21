@@ -35,6 +35,15 @@ LEAF_PATCHES = {
     "onc_yellow": ("public/images/uploads/1000122948.jpg", (960, 1455, 1040, 1500)),
     "onc_brown": ("public/images/uploads/1000122948.jpg", (1040, 700, 1080, 740)),
     "onc_leaf": ("public/images/uploads/1000122948.jpg", (720, 1880, 800, 1960)),
+    "amar_red": ("public/images/product-specific/amaryllisPhoto.jpeg", (540, 700, 600, 760)),
+    "amar_white": ("public/images/product-specific/amaryllisPhoto.jpeg", (445, 800, 475, 830)),
+    "amar_leaf": ("public/images/product-specific/amaryllisPhoto.jpeg", (150, 1330, 250, 1430)),
+    "amar_scape": ("public/images/product-specific/amaryllisPhoto.jpeg", (535, 1050, 560, 1150)),
+    "bauh_white": ("public/images/product-specific/bauhiniaPhoto.jpeg", (140, 690, 240, 790)),
+    "bauh_crimson": ("public/images/product-specific/bauhiniaPhoto.jpeg", (420, 250, 500, 330)),
+    "bauh_leaf": ("public/images/product-specific/bauhiniaPhoto.jpeg", (630, 750, 700, 820)),
+    "jade2_leaf": ("public/images/product-specific/pottedJadePhoto.jpeg", (215, 580, 265, 630)),
+    "jade2_pot": ("public/images/product-specific/pottedJadePhoto.jpeg", (250, 1100, 400, 1250)),
 }
 
 UP = Vector((0, 0, 1))
@@ -74,6 +83,24 @@ def skirt(t):
     """broad lip of a dancing-lady orchid flower, widest near the tip"""
     t = np.clip(t, 0.0, 1.0)
     return np.sqrt(t) * np.sqrt(np.clip(1 - t ** 4, 0, 1)) / 0.8
+
+
+def tepal(t):
+    """amaryllis tepal: broad, widest below the middle, pointed tip"""
+    t = np.clip(t, 0.0, 1.0)
+    return (0.04 + t) ** 0.5 * (1 - t) ** 0.6 / 0.48
+
+
+def lobe(t):
+    """one half of a bauhinia's two-lobed leaf: round-ended"""
+    t = np.clip(t, 0.0, 1.0)
+    return np.sin(np.pi * t ** 0.7) ** 0.8 * (0.25 + 0.75 * np.sqrt(np.clip(1 - t ** 8, 0, 1)))
+
+
+def clawed(t):
+    """bauhinia petal: a narrow claw at the base opening into a broad rounded blade"""
+    t = np.clip(t, 0.0, 1.0)
+    return 0.1 + 0.9 * t ** 1.6 * np.sqrt(np.clip(1 - t ** 2.5, 0, 1)) / 0.46
 
 # ------------------------------------------------------------------ helpers
 
@@ -479,6 +506,221 @@ def build_oncidium(seed=12):
     return objs
 
 
+def build_amaryllis(seed=14):
+    """Amaryllis (Hippeastrum) like Danielle's: a bulb half out of the soil, glossy strap
+    leaves arching out, and two tall bare stalks each topped by four big coral-red
+    trumpets with a pale star in the throat"""
+    rng = random.Random(seed)
+    nrng = np.random.default_rng(seed)
+    coll = new_scene("build_Amaryllis").collection
+    size = 128
+    v = np.linspace(0, 1, size)[:, None, None]
+    u = np.linspace(-1, 1, size)[None, :, None]
+    red = resize(load_patch("amar_red", 1.0, (1.0, 0.85, 0.8)), size, size)
+    pale = load_patch("amar_white", 1.15).mean((0, 1)) * 0.5 + np.array((0.95, 0.92, 0.84)) * 0.5
+    star = np.clip(1 - np.abs(u) / (0.04 + 0.22 * np.clip(1 - v / 0.5, 0, 1)), 0, 1) * np.clip(1 - (v - 0.15) / 0.35, 0, 1)
+    tex = red * (1 - star) + pale * star
+    throat = np.clip(1 - v / 0.12, 0, 1) * 0.7
+    tex = tex * (1 - throat) + np.array((0.6, 0.68, 0.4)) * throat
+    tepal_mat = material("AmaryllisTepal", image=make_image("AmaryllisTepalSkin", tex), rough=0.35)
+    leaf_mat = material("AmaryllisLeaf", image=leaf_texture("AmaryllisLeafSkin", load_patch("amar_leaf", 1.3), strap,
+                                                            rim=(0.16, 0.26, 0.1), rim_w=0.04, pale_base=0.25), rough=0.3)
+    scape_mat = material("AmaryllisScape", image=make_image("AmaryllisScapeSkin", load_patch("amar_scape", 1.15)), rough=0.4)
+    stamen_mat = material("AmaryllisStamen", color=(0.8, 0.75, 0.6), rough=0.5)
+    bulb_mat = material("AmaryllisBulb", color=(0.17, 0.1, 0.05), rough=0.8)
+    objs, soil_z = make_pot(coll, "Amaryllis", "black", 0.085, 0.13, nrng)
+
+    bulb_me = lathe("AmaryllisBulbMe", [(0.0, 0.0), (0.03, 0.005), (0.043, 0.025), (0.04, 0.045), (0.022, 0.062),
+                                        (0.012, 0.078), (0.0, 0.08)], steps=24)
+    bulb_me.transform(Matrix.Translation((0, 0, soil_z - 0.035)))
+    objs.append(add(coll, "Amaryllis_Bulb", bulb_me, bulb_mat))
+    neck = Vector((0, 0, soil_z + 0.04))
+
+    # strap leaves in two loose ranks, arching out and down
+    lme = leaf_mesh("AmaryllisLeafMesh", strap, length=0.36, half_w=0.019, thick=0.0018, cup=0.3, curl=-0.32, nt=12, ns=3)
+    a0 = rng.uniform(0, math.pi)
+    leaves = []
+    for i in range(8):
+        az = a0 + (i % 2) * math.pi + rng.uniform(-0.65, 0.65)
+        out = Vector((math.cos(az), math.sin(az), 0))
+        el = math.radians(rng.uniform(52, 74))
+        d = out * math.cos(el) + UP * math.sin(el)
+        leaves.append(leaf_matrix(neck - UP * 0.01 + out * 0.004, d, UP, rng.uniform(0.75, 1.1), rng.uniform(-0.2, 0.2)))
+    objs.append(add(coll, "Amaryllis_Leaves", leaf_batch("AmaryllisLeaves", lme, leaves, leaf_mat)))
+
+    # one flower facing +Y: 3 outer + 3 inner tepals forming a flared trumpet, curved stamens
+    outer = leaf_mesh("AmaryllisOuterMe", tepal, length=0.08, half_w=0.027, thick=0.0008, cup=0.15, curl=-0.3, nt=8, ns=5)
+    inner = leaf_mesh("AmaryllisInnerMe", tepal, length=0.074, half_w=0.022, thick=0.0008, cup=0.18, curl=-0.26, nt=8, ns=5)
+    o = Vector((0, 0, 0))
+
+    def ring(offset, spread):
+        return [leaf_matrix(o, Vector((math.sin(a) * spread, 1.0, math.cos(a) * spread)), Vector((0, 1, 0)), 1.0)
+                for a in (math.radians(offset + 120 * k) for k in range(3))]
+    tepals = combine("AmaryllisTepals", [(outer, ring(0, 1.0)), (inner, ring(60, 0.85))])
+    fil = []
+    for k in range(6):
+        x = (k - 2.5) * 0.0025
+        pts = curve(o, Vector((x, 0.04, -0.014)), Vector((x * 1.6, 0.072, -0.004)), 6)
+        fil.append((pts, [0.0007] * 6 + [0.0018]))  # fat last segment reads as the anther
+    fil.append((curve(o, Vector((0, 0.045, -0.018)), Vector((0, 0.085, -0.002)), 7), [0.0008] * 8))  # style
+    stamens = stems_mesh("AmaryllisStamenMe", fil, segs=4)
+
+    stems, flowers = [], []
+    for h, lean_az in ((0.46, a0 + math.pi / 2), (0.38, a0 - math.pi / 2)):
+        lean = Vector((math.cos(lean_az), math.sin(lean_az), 0))
+        p0 = neck + lean * 0.006
+        top = p0 + lean * 0.03 + UP * h
+        pts = curve(p0, p0 + UP * h * 0.5, top, 10)
+        stems.append((pts, [0.0068 - 0.0015 * k / 10 for k in range(11)]))
+        fa = rng.uniform(0, math.pi / 2)
+        for k in range(4):
+            az = fa + k * math.pi / 2 + rng.uniform(-0.2, 0.2)
+            out = Vector((math.cos(az), math.sin(az), 0))
+            facing = (out + UP * rng.uniform(0.05, 0.3)).normalized()
+            end = top + out * 0.03 + UP * 0.004
+            stems.append((curve(top, top + out * 0.012 + UP * 0.01, end, 4), [0.003] * 5))
+            flowers.append(flower_matrix(end, facing, rng.uniform(0.92, 1.05)))
+    objs.append(add(coll, "Amaryllis_Scapes", stems_mesh("AmaryllisScapes", stems, segs=10), scape_mat))
+    objs.append(add(coll, "Amaryllis_Tepals", leaf_batch("AmaryllisTepalsAll", tepals, flowers, tepal_mat)))
+    objs.append(add(coll, "Amaryllis_Stamens", leaf_batch("AmaryllisStamensAll", stamens, flowers, stamen_mat)))
+    print(f"amaryllis: {len(leaves)} leaves, {len(flowers)} flowers")
+    return objs
+
+
+def build_bauhinia(seed=17):
+    """Bauhinia (orchid tree) sapling: a slim woody trunk branching out, two-lobed
+    'butterfly' leaves on petioles, and orchid-like flowers of four white petals
+    speckled pink plus one crimson petal with a cream-yellow rim, long white stamens"""
+    rng = random.Random(seed)
+    nrng = np.random.default_rng(seed)
+    coll = new_scene("build_Bauhinia").collection
+    size = 128
+    v = np.linspace(0, 1, size)[:, None, None]
+    u = np.linspace(-1, 1, size)[None, :, None]
+    white = resize(load_patch("bauh_white", 1.3, (1.0, 0.97, 0.98)), size, size)
+    claw = np.clip(1 - v / 0.22, 0, 1) * 0.6
+    white = white * (1 - claw) + np.array((0.82, 0.88, 0.7)) * claw
+    inside = clawed(v) - np.abs(u)
+    blade = np.clip((v - 0.22) / 0.15, 0, 1)
+    speck = resize(nrng.random((24, 24))[..., None], size, size)
+    red = np.clip((inside - 0.05) / 0.12 + (speck - 0.5) * 0.9, 0, 1) * blade
+    rim = np.clip(1 - inside / 0.12, 0, 1) * blade
+    standard = white * (1 - rim) + np.array((0.95, 0.85, 0.5)) * rim
+    standard = standard * (1 - red) + resize(load_patch("bauh_crimson", 1.0), size, size) * red
+    petal_mat = material("BauhiniaPetal", image=make_image("BauhiniaPetalSkin", white), rough=0.45)
+    standard_mat = material("BauhiniaStandard", image=make_image("BauhiniaStandardSkin", standard), rough=0.45)
+    stamen_mat = material("BauhiniaStamen", color=(0.85, 0.85, 0.75), rough=0.5)
+    leaf_mat = material("BauhiniaLeaf", image=leaf_texture("BauhiniaLeafSkin", load_patch("bauh_leaf", 1.7, (1.0, 1.0, 0.85)), lobe,
+                                                           rim=(0.12, 0.25, 0.06), rim_w=0.04, pale_base=0.2), rough=0.4)
+    bark_mat = material("BauhiniaBark", image=gradient_image("BauhiniaBarkRamp", [
+        (0.0, (0.3, 0.22, 0.15)), (0.55, (0.36, 0.3, 0.2)), (0.8, (0.32, 0.38, 0.2)), (1.0, (0.3, 0.45, 0.2))]), rough=0.7)
+    bud_mat = material("BauhiniaBud", color=(0.35, 0.5, 0.22), rough=0.45)
+    objs, soil_z = make_pot(coll, "Bauhinia", "black", 0.09, 0.13, nrng)
+
+    # leaf: two lobes splayed from one base, pointing +Y with its top +Z
+    lobe_me = leaf_mesh("BauhiniaLobeMe", lobe, length=0.075, half_w=0.028, thick=0.0008, cup=0.12, curl=-0.1, nt=7, ns=5)
+    leaf_me = combine("BauhiniaLeafMe", [(lobe_me, [Matrix.Rotation(r, 4, "Z") for r in (0.32, -0.32)])])
+    # flower facing +Y: crimson standard on top, four speckled petals, stamens sweeping down
+    pme = leaf_mesh("BauhiniaPetalMe", clawed, length=0.052, half_w=0.02, thick=0.0006, cup=0.1, curl=-0.08, nt=8, ns=5)
+    o = Vector((0, 0, 0))
+
+    def petal(a):
+        return leaf_matrix(o, Vector((math.sin(a), 0.3, math.cos(a))), Vector((0, 1, 0)), 1.0)
+    standard_part = combine("BauhiniaStandardPart", [(pme, [petal(0.0)])])
+    petal_part = combine("BauhiniaPetalPart", [(pme, [petal(math.radians(d)) for d in (75, 145, 215, 285)])])
+    fil = [(curve(o, Vector((x, 0.03, -0.032)), Vector((x * 2 + 0.01, 0.05, -0.012)), 7), [0.0011] * 7 + [0.0019])
+           for x in (-0.006, -0.002, 0.003)]
+    stamen_part = stems_mesh("BauhiniaStamenPart", fil, segs=4)
+    bud_me = lathe("BauhiniaBudMe", [(0.0, 0.0), (0.005, 0.004), (0.007, 0.015), (0.004, 0.026), (0.0, 0.032)], steps=10)
+
+    stems, leaves, flowers, buds = [], [], [], []
+
+    def branch(p0, d, L, r0, r1, flower_tip=True):
+        mid = p0 + d * L * 0.5 + Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), 0)) * 0.015
+        pts = curve(p0, mid, p0 + d * L + UP * L * 0.15, 8)
+        stems.append((pts, [r0 + (r1 - r0) * k / 8 for k in range(9)]))
+        phase = rng.uniform(0, 2 * math.pi)
+        for pos, t, f in walk(pts, lambda: rng.uniform(0.026, 0.036), 0.03):
+            if f > 0.93:
+                break
+            phase += math.pi + rng.uniform(-0.4, 0.4)  # alternate sides
+            lat = ring_dirs(t, phase)
+            pdir = (lat + UP * 0.45).normalized()
+            pend = pos + pdir * 0.028
+            stems.append(([pos, pend], [0.0011, 0.0009]))
+            ld = (pdir + UP * 0.1 + lat * 0.2).normalized()
+            leaves.append(leaf_matrix(pend, ld, (UP + lat * 0.3).normalized(), (1.05 - 0.4 * f) * rng.uniform(0.85, 1.1), 0))
+        tip, td = pts[-1], (pts[-1] - pts[-2]).normalized()
+        if flower_tip:
+            out = Vector((td.x, td.y, 0))
+            out = out.normalized() if out.length > 1e-3 else Vector((1, 0, 0))
+            facing = (out + UP * 0.5).normalized()
+            fp = tip + td * 0.012
+            stems.append(([tip, fp], [0.0012, 0.001]))
+            flowers.append(flower_matrix(fp, facing, rng.uniform(0.9, 1.1)))
+            if rng.random() < 0.6:  # a bud beside the flower
+                bd = (td + ring_dirs(td, rng.uniform(0, 6.28)) * 0.6).normalized()
+                buds.append(Matrix.Translation(tip) @ bd.to_track_quat("Z", "Y").to_matrix().to_4x4())
+        return pts
+
+    trunk = branch(Vector((0, 0, soil_z - 0.01)), Vector((0.05, 0.02, 1)).normalized(), 0.5, 0.0085, 0.0035)
+    for k, j in enumerate((3, 4, 5, 6)):
+        az = k * 2.3 + rng.uniform(-0.3, 0.3)
+        el = math.radians(rng.uniform(28, 50))
+        d = Vector((math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), math.sin(el)))
+        branch(trunk[j], d, rng.uniform(0.15, 0.22) * (1.1 - 0.12 * k), 0.0048, 0.0025)
+    objs.append(add(coll, "Bauhinia_Wood", stems_mesh("BauhiniaWood", stems, segs=8, z_max=0.65), bark_mat))
+    objs.append(add(coll, "Bauhinia_Leaves", leaf_batch("BauhiniaLeaves", leaf_me, leaves, leaf_mat)))
+    objs.append(add(coll, "Bauhinia_Petals", leaf_batch("BauhiniaPetals", petal_part, flowers, petal_mat)))
+    objs.append(add(coll, "Bauhinia_Standards", leaf_batch("BauhiniaStandards", standard_part, flowers, standard_mat)))
+    objs.append(add(coll, "Bauhinia_Stamens", leaf_batch("BauhiniaStamens", stamen_part, flowers, stamen_mat)))
+    if buds:
+        objs.append(add(coll, "Bauhinia_Buds", leaf_batch("BauhiniaBuds", bud_me, buds, bud_mat)))
+    print(f"bauhinia: {len(leaves)} leaves, {len(flowers)} flowers, {len(buds)} buds")
+    return objs
+
+
+def build_potted_jade(seed=19):
+    """The bigger jade in Danielle's modern pot: the jade from plant_builder.py, coloured
+    from the new photo, set in a brushed dark-grey pot standing on four wooden legs"""
+    objs = build_jade("public/images/product-specific/pottedJadePhoto.jpeg", seed=seed,
+                      leaf_box=(215, 580, 265, 630), gain=1.1)
+    for o in objs[:2]:  # replace the white pot and its soil
+        bpy.data.objects.remove(o, do_unlink=True)
+    plant = objs[2:]
+    coll = bpy.context.scene.collection
+    nrng = np.random.default_rng(seed)
+    pot_mat = material("GreyStonePot", image=make_image("GreyStonePotSkin", load_patch("jade2_pot", 0.62, (0.95, 0.93, 0.85))), rough=0.6)
+    wood_mat = material("PotLegWood", color=(0.55, 0.33, 0.18), rough=0.6)
+    leg_h, H, Rb, Rt = 0.03, 0.115, 0.066, 0.075
+    pot_me = lathe("GreyStonePotMe", [(0.0, leg_h), (Rb - 0.003, leg_h), (Rb, leg_h + 0.004), (Rt, leg_h + H),
+                                      (Rt - 0.004, leg_h + H), (Rb - 0.006, leg_h + 0.012), (0.0, leg_h + 0.012)])
+    # cylinder UVs so the brushed photo texture wraps round the pot
+    uv = pot_me.uv_layers.new(name="UVMap")
+    for loop in pot_me.loops:
+        co = pot_me.vertices[loop.vertex_index].co
+        uv.data[loop.index].uv = ((math.atan2(co.y, co.x) / (2 * math.pi)) % 1.0 * 3, (co.z - leg_h) / H)
+    for poly in pot_me.polygons:  # faces straddling the wrap-around: keep their u continuous
+        us = [uv.data[i].uv[0] for i in poly.loop_indices]
+        if max(us) - min(us) > 1.5:
+            for i in poly.loop_indices:
+                if uv.data[i].uv[0] < 1.5:
+                    uv.data[i].uv[0] += 3
+    objs = [add(coll, "PottedJade_Pot", pot_me, pot_mat)]
+    leg_me = lathe("PotLegMe", [(0.0, 0.0), (0.0055, 0.0), (0.0085, leg_h + 0.004), (0.0, leg_h + 0.004)], steps=12)
+    legs = [Matrix.Translation((math.cos(a) * 0.046, math.sin(a) * 0.046, 0)) @ Matrix.Rotation(-0.12, 4, Vector((-math.sin(a), math.cos(a), 0)))
+            for a in (math.pi / 4 + k * math.pi / 2 for k in range(4))]
+    objs.append(add(coll, "PottedJade_Legs", combine("PotLegs", [(leg_me, legs)]), wood_mat))
+    soil_z = leg_h + H - 0.018
+    soil_mat = material("PottingSoil", image=soil_image("PottingSoilTex", nrng), rough=0.95)
+    objs.append(add(coll, "PottedJade_Soil", disc("PottedJadeSoil", Rt - 0.006, soil_z), soil_mat))
+    # this jade is bigger than the first one: grow it 1.3x about its soil point, then sit it in the new pot
+    lift = Matrix.Translation((0, 0, soil_z)) @ Matrix.Scale(1.3, 4) @ Matrix.Translation((0, 0, -0.085))
+    for o in plant:
+        o.matrix_world = lift @ o.matrix_world
+    return objs + plant
+
+
 # slug -> (builder, export height in metres)
 BUILDERS = {
     "turtle-vine": (build_turtle_vine, 0.3),
@@ -488,4 +730,7 @@ BUILDERS = {
     "doliprane": (build_doliprane, 0.38),
     "orchid": (build_orchid, 0.45),
     "oncidium": (build_oncidium, 0.45),
+    "amaryllis": (build_amaryllis, 0.6),
+    "bauhinia": (build_bauhinia, 0.7),
+    "potted-jade-plant": (build_potted_jade, 0.32),
 }

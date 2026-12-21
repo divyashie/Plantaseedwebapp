@@ -40,6 +40,10 @@ SLOTS = {
     "oncidium":     dict(loc=(2.07, 2.43, 1.45), anchor="base", height=0.45, rot=-0.9, pot=False),
     # standing on the gravel
     "smoke-bush":   dict(loc=(1.55, 1.2, 0.0), anchor="base", height=0.95, rot=0.4),
+    # the pool corner from her photo (scripts/blender/pool_corner.py)
+    "potted-jade-plant": dict(loc=(3.42, 2.08, 0.52), anchor="base", height=0.32, rot=-0.4),  # on the black side table
+    "amaryllis":    dict(loc=(7.2, -0.55, 0.02), anchor="base", height=0.7, rot=0.8),         # by the house wall
+    "bauhinia":     dict(loc=(7.2, 1.5, 0.02), anchor="base", height=1.0, rot=2.0),
 }
 
 
