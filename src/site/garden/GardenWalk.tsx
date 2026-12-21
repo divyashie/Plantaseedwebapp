@@ -98,20 +98,37 @@ function loadFirst(files: string[]): Promise<HTMLImageElement> {
   const [f, ...rest] = files;
   return loadImage(IMG(f)).catch((e) => (rest.length ? loadFirst(rest) : Promise.reject(e)));
 }
-const sized = (f: string) => (useSmall() ? [f.replace('.jpg', '-sm.jpg'), f] : [f, f.replace('.jpg', '-sm.jpg')]);
+const small_ = (f: string) => f.replace('.jpg', '-sm.jpg');
 
-/** a stop's image: its Christmas version in season (if it has one), else the regular one */
+/**
+ * a stop's image: its Christmas version in season (if it has one), else the regular one.
+ * Every device gets the light 4096 copy first (~1.7 MB, so the walk opens and steps quickly);
+ * big screens then swap in the 8192 render once it arrives (see loadHd).
+ */
 const festiveLoaded = new Set<number>();
 function loadStop(s: Stop) {
-  const plain = () => loadFirst(sized(s.image));
+  const plain = () => loadFirst([small_(s.image), s.image]);
   if (!(huntOn && s.festiveImage)) return plain();
-  return loadFirst(sized(s.festiveImage)).then(
+  return loadFirst([small_(s.festiveImage), s.festiveImage]).then(
     (img) => {
       festiveLoaded.add(s.id);
       return img;
     },
     () => plain(),
   );
+}
+/** the full 8192 render of a stop, for screens that can show it; null where the light copy is all we use */
+function loadHd(s: Stop): Promise<HTMLImageElement> | null {
+  if (useSmall()) return null;
+  // not kept in imageCache: decoded, each is ~130 MB, so only the one on screen should stay
+  // in memory (the browser's HTTP cache still makes a second visit quick)
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('could not load the HD view'));
+    img.src = IMG(festiveLoaded.has(s.id) && s.festiveImage ? s.festiveImage : s.image);
+  });
 }
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -304,6 +321,7 @@ export default function GardenWalk() {
     try {
       const pano = new Panorama(canvasRef.current);
       pano.setImage('A', firstImg.current, first.heading * DEG);
+      sharpen(first);
       panoRef.current = pano;
       if (lifeCanvasRef.current && moving()) {
         lifeRef.current = new Life(lifeCanvasRef.current);
@@ -322,6 +340,18 @@ export default function GardenWalk() {
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
+
+  /** swap the HD render in for the light copy once it arrives, if we're still standing there */
+  const sharpen = (s: Stop) => {
+    loadHd(s)
+      ?.then((img) => {
+        const pano = panoRef.current;
+        if (!pano || stopRef.current !== s.id || busyRef.current) return;
+        pano.setImage('A', img, s.heading * DEG);
+        dirtyRef.current = true;
+      })
+      .catch(() => {});
+  };
 
   /* ---------- walking to another stop ---------- */
   const goTo = useCallback(async (to: number) => {
@@ -361,6 +391,7 @@ export default function GardenWalk() {
       v.fov = BASE_FOV;
       stopRef.current = to;
       setStopId(to);
+      sharpen(target);
       target.links.forEach((l) => loadStop(STOPS[l.to]).catch(() => {}));
     } catch {
       // the next view didn't load (offline, or not uploaded yet): stay here and say so
