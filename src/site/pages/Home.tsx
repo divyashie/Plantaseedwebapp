@@ -74,14 +74,14 @@ export default function Home() {
       <section className="ps-section ps-section--flush">
         <Link className="ps-banner ps-rv" to="/garden">
           <picture>
-            <source media="(max-width: 760px)" srcSet="/images/garden/garden-corner-tall.jpg" />
-            <img src="/images/garden/garden-corner.jpg" alt="Danielle’s garden corner, with plants for sale on a market table, hanging baskets and a pool" loading="lazy" />
+            <source media="(max-width: 760px)" srcSet="/images/walk/walk-poster-tall.jpg" />
+            <img src="/images/walk/walk-poster.jpg" alt="A stepping-stone path under a lantern-lit wooden arch, leading into Danielle’s misty evening garden" loading="lazy" />
           </picture>
           <div className="ps-banner-copy">
-            <span className="ps-eyebrow ps-eyebrow--light">New · in 3D</span>
-            <h2>Walk around Danielle’s garden</h2>
-            <p>Every plant on the table, in the baskets and by the pool is one you can take home. Turn the garden, tap a plant, see it up close.</p>
-            <span className="ps-btn ps-btn--light">Enter the garden</span>
+            <span className="ps-eyebrow ps-eyebrow--light">New · garden walk</span>
+            <h2>Take a walk through Danielle’s garden</h2>
+            <p>Follow the lantern-lit path past every plant she sells, all the way to her pool. Look around, walk on, tap a plant to see it up close.</p>
+            <span className="ps-btn ps-btn--light">Start the walk</span>
           </div>
         </Link>
       </section>

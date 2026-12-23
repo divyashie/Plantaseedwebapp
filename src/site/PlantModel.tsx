@@ -7,7 +7,7 @@ import React, { useEffect, useState } from 'react';
  * The <model-viewer> library is only downloaded when a 3D view is opened.
  */
 
-// <model-viewer> is a web component: tell React's JSX about it (used here and in garden/GardenTour)
+// <model-viewer> is a web component: tell React's JSX about it 
 declare module 'react' {
   // eslint-disable-next-line @typescript-eslint/no-namespace
   namespace JSX {
